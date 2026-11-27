@@ -82,6 +82,19 @@ and the Privacy & Terms page (footer link, `#legal`).
 - **Demo data:** six silly demo players with cubes in the World (open hands, full love) so a first player can make a
   baby right away; remove or reload it.
 
+## Lifetime access ($34)
+
+One payment unlocks the paid extra for good. **Off until the App Secret `stripe_secret_key` is set**: until then
+everything is free and nothing about prices shows. Setup: `APP_MAKER/money/lifetime/STRIPE_SETUP.md`.
+
+- **Free:** The whole game (cubes, rolling, World, Shop, quests, Champs), Play together, Read to me, the Paper cube,
+  the landing playground.
+- **Paid:** **The family poster** PNG on a cube card (`Pages/Cube` `poster_button_click`). Page-only: the poster is
+  drawn in the browser.
+- Buy: Profile -> Lifetime access (shown once the key is set). Admin -> Lifetime sales ($34): capture, cancel,
+  refund, give free, or switch the gate off. Code: `server_code/Lifetime.py`, `server_code/lifetime_config.py`, `client_code/lifetime.py`,
+  `client_code/Dialogs/LifetimeOffer`, `client_code/Dialogs/LifetimeSales` (shared files from APP_MAKER/template-forms).
+
 ## Setting it up in Anvil (once)
 
 1. In the Anvil editor: **Create app → Clone from GitHub**, and paste `https://github.com/arkulinskis/quickybricks`.

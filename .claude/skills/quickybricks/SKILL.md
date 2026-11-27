@@ -97,6 +97,10 @@ theme/assets/    qb.js (the old _qb.html, unchanged: game data, faces/thumbnails
 
 ## Recipes
 
+- **Gate a new paid feature ($34 lifetime):** page handler `if not lifetime.gate("Feature name"): return`;
+  server `if not Lifetime.unlocked(user): return C.fail(Lifetime.LOCKED_MESSAGE)`; show prices or locks only when
+  `lifetime.gate_on()`. Add it to PAID in server_code/lifetime_config.py and the README. The shared Lifetime files
+  come from APP_MAKER/template-forms (tools/lifetime_rollout.py): never edit them here.
 - **New Silly Move:** add it to `MOVES` in client_code/moves.py (indoor-safe, starts lower-case).
 - **New page / server function / table:** template-forms recipes; add the address to tools/ui/smoke.js.
 - **Change a game number** (limits, rewards, chat timing): `server_code/rules.py`; if the page shows it, also `QB.*` in

@@ -5,7 +5,7 @@ from anvil import *
 from anvil.js import window
 
 from ._anvil_designer import CubeTemplate
-from ... import moves, qb, router, state
+from ... import lifetime, moves, qb, router, state
 
 
 class Cube(CubeTemplate):
@@ -165,6 +165,8 @@ class Cube(CubeTemplate):
 
     @handle("poster_button", "click")
     def poster_button_click(self, **event_args):
+        if not lifetime.gate("The family poster"):
+            return
         qb.QBP.poster(qb.js_value(self.c))
 
     @handle("paper_button", "click")
