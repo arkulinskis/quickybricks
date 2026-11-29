@@ -247,7 +247,7 @@
   /* Music: bouncy tracks streamed by ArkMusic (web/pages/_arkmusic.html) while a 3D stage with a sound button is
      on screen. The 🔊/🔇 button mutes music and sounds together. The short wait before stopping lets one stage
      page hand over to the next without the song restarting. */
-  QB.MUSIC = ['dont-stress-out', 'my-love-for-you'];
+  QB.MUSIC = ['dont-stress-out', 'my-love-for-you', 'a-boy-and-his-friends', 'gaming-of-the-shrew', 'game-time'];
   QB.music = {
     live: 0,
     sync: function () {
