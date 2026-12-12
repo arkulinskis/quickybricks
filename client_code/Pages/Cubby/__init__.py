@@ -41,8 +41,9 @@ class Cubby(CubbyTemplate):
         try:
             r = anvil.server.call_s("create_cube", name, d["color"], int(d.get("eyes") or 0), int(d.get("mouth") or 0),
                                     d.get("drawing") or "")
-        except Exception:
-            r = None
+        except Exception as e:
+            print("create_cube from draft failed: %r" % (e,))
+            return False  # keep the draft on this device and try again next visit
         qb.store_set("draft", None)
         if not r or not r.get("ok"):
             return False
