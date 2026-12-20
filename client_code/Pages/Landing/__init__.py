@@ -8,6 +8,8 @@ from ... import moves, qb, state
 
 # The app's video on the Addanapp YouTube channel (APP_MAKER/youtube/manifest.json), shown in the Watch section.
 YT_VIDEO = "7AX1pujnTy0"
+# The step-by-step how-to video (APP_MAKER/youtube/watch_both.py), the second frame in the Watch section.
+YT_HOWTO = "_Ft-DY9tHAc"
 START_COLORS = ["#ff5fa2", "#34d6c4", "#ffd23f", "#a07bff", "#6cc6ff", "#ff8a3d"]
 
 
@@ -50,6 +52,7 @@ class Landing(LandingTemplate):
         cube = dict(self.d, id="draft", grown=True)
         self.stage.mount("hero", cube, {"guest": True, "keys": True, "onResult": self._rolled}, pad=self.dom_nodes["pad"])
         self.dom_nodes["yt_cover"].addEventListener("click", self._play)
+        self.dom_nodes["yt_cover_howto"].addEventListener("click", self._play_howto)
         window.setTimeout(self._pulse, 60)
 
     # ---- the playground cube
@@ -143,4 +146,12 @@ class Landing(LandingTemplate):
         self.dom_nodes["yt_frame"].innerHTML = (
             '<iframe src="https://www.youtube-nocookie.com/embed/' + YT_VIDEO + '?autoplay=1&rel=0&playsinline=1" '
             'title="QuickyBricks video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen '
+            'referrerpolicy="strict-origin-when-cross-origin"></iframe>')
+
+
+    def _play_howto(self, event):
+        """Swap the how-to video's cover for YouTube's player (privacy-enhanced); nothing loads from YouTube before this click."""
+        self.dom_nodes["yt_frame_howto"].innerHTML = (
+            '<iframe src="https://www.youtube-nocookie.com/embed/' + YT_HOWTO + '?autoplay=1&rel=0&playsinline=1" '
+            'title="QuickyBricks how-to video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen '
             'referrerpolicy="strict-origin-when-cross-origin"></iframe>')
