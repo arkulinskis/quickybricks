@@ -45,6 +45,11 @@
   QB.randomName = function () { return pick(QB.SYL_A) + pick(QB.SYL_B); };
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   QB.pick = pick;
+  /* Less motion: the device's own setting. The cubes still roll and react, without swaying, hopping about or flying things. */
+  QB.calm = function () { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); };
+  QB.drowsy = 0;   // Natural end: 0 awake .. 1 asleep (client_code/bedtime.py); every stage reads it
+  QB.daypart = function () { var h = new Date().getHours(); return h < 6 || h >= 20 ? 'night' : h < 9 ? 'dawn' : h < 17 ? 'day' : 'dusk'; };
+  QB.nature = function () { return ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'][new Date().getMonth()]; };
 
   function rgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.slice(i, i + 2), 16) / 255; }); }
   QB.colorName = function (h) {
@@ -115,10 +120,17 @@
     } else if (kind === 10) {   // squeezed > <
       c.beginPath(); c.moveTo(72, 96); c.lineTo(98, 108); c.lineTo(72, 120); c.stroke();
       c.beginPath(); c.moveTo(184, 96); c.lineTo(158, 108); c.lineTo(184, 120); c.stroke();
-    } else if (kind === 0) {
+    } else if (kind === 0 || kind === 12 || kind === 13) {   // dots; 12 = sad brows, 13 = cross brows (moods only)
+      [L, R].forEach(function (p, i) {
+        var x = p[0] + lk.x * 9, y = p[1] + lk.y * 9 + (kind ? 6 : 0), s = i ? 1 : -1;
+        c.beginPath(); c.ellipse(x, y, 14, 20, 0, 0, 7); c.fill();
+        c.fillStyle = '#fff'; c.beginPath(); c.arc(x - 4, y - 8, 5, 0, 7); c.fill(); c.fillStyle = ink;
+        if (kind) { c.beginPath(); c.moveTo(p[0] - s * 18, p[1] - (kind === 12 ? 34 : 18)); c.lineTo(p[0] + s * 18, p[1] - (kind === 12 ? 18 : 34)); c.stroke(); }
+      });
+    } else if (kind === 14) {   // half shut: getting sleepy
       [L, R].forEach(function (p) {
-        c.beginPath(); c.ellipse(p[0], p[1], 14, 20, 0, 0, 7); c.fill();
-        c.fillStyle = '#fff'; c.beginPath(); c.arc(p[0] - 4, p[1] - 8, 5, 0, 7); c.fill(); c.fillStyle = ink;
+        c.beginPath(); c.ellipse(p[0], p[1] + 4, 15, 16, 0, 0, Math.PI); c.fill();
+        c.lineWidth = 8; c.beginPath(); c.moveTo(p[0] - 21, p[1] + 3); c.quadraticCurveTo(p[0], p[1] - 2, p[0] + 21, p[1] + 3); c.stroke();
       });
     } else if (kind === 1) {   // googly
       [L, R].forEach(function (p, i) {
@@ -138,6 +150,7 @@
       [L, R].forEach(function (p) { heart(c, p[0], p[1] + 8, 22); c.fillStyle = '#ff3b7a'; c.fill(); c.lineWidth = 5; c.stroke(); });
     } else if (kind === 6) {   // sparkly big
       [L, R].forEach(function (p) {
+        p = [p[0] + lk.x * 8, p[1] + lk.y * 8];
         c.fillStyle = ink; c.beginPath(); c.ellipse(p[0], p[1], 20, 27, 0, 0, 7); c.fill();
         c.fillStyle = '#6a8cff'; c.beginPath(); c.ellipse(p[0], p[1] + 8, 13, 14, 0, 0, 7); c.fill();
         c.fillStyle = '#fff'; c.beginPath(); c.arc(p[0] - 7, p[1] - 10, 8, 0, 7); c.fill(); c.beginPath(); c.arc(p[0] + 7, p[1] + 9, 3.5, 0, 7); c.fill();
@@ -190,7 +203,10 @@
       c.fillStyle = '#fff'; rrect(c, x - 36, y - 12, 72, 30, 10); c.fill(); c.lineWidth = 6; c.stroke();
       c.lineWidth = 4; c.beginPath(); c.moveTo(x - 36, y + 3); c.lineTo(x + 36, y + 3);
       for (var k = -24; k <= 24; k += 12) { c.moveTo(x + k, y - 12); c.lineTo(x + k, y + 18); } c.stroke();
-    }
+    } else if (kind === 10) { c.beginPath(); c.arc(x, y + 26, 28, 1.22 * Math.PI, 1.78 * Math.PI); c.stroke(); }   // moods only: down
+    else if (kind === 11) {   // a big yawn
+      c.beginPath(); c.ellipse(x, y + 8, 25, 31, 0, 0, 7); c.fill(); c.fillStyle = '#ff6f91'; c.beginPath(); c.ellipse(x, y + 26, 14, 9, 0, 0, 7); c.fill();
+    } else if (kind === 12) { c.beginPath(); c.moveTo(x - 14, y); c.quadraticCurveTo(x, y + 9, x + 14, y); c.stroke(); }   // small and calm
     c.restore();
   }
 
@@ -436,6 +452,12 @@
       pos.setXYZ(i, v.x, v.y, v.z);
       uv.setXY(i, frac(uv.getX(i)), frac(uv.getY(i)));
     }
+    /* The five picture sides share one material (an atlas of 3 x 2 pictures), the face has its own: 2 draw calls, not 6.
+       BoxGeometry keeps each side's points and triangles together, in face order. */
+    var per = pos.count / 6, idx = g.index.array, n = idx.length / 6, out = new idx.constructor(idx.length), at = 0;
+    for (var q = 0; q < pos.count; q++) { var fc = Math.floor(q / per); if (fc !== 4) uv.setXY(q, (fc % 3 + uv.getX(q)) / 3, ((fc < 3 ? 1 : 0) + uv.getY(q)) / 2); }
+    [0, 1, 2, 3, 5, 4].forEach(function (fc) { out.set(idx.subarray(fc * n, fc * n + n), at); at += n; });
+    g.setIndex(new T.BufferAttribute(out, 1)); g.clearGroups(); g.addGroup(0, 5 * n, 0); g.addGroup(5 * n, n, 1);
     g.computeBoundingSphere();
     return (GEO[size] = g);
   }
@@ -453,13 +475,10 @@
   };
   function iconTextures(T) {
     if (ICON_TEX) return ICON_TEX;
-    ICON_TEX = [0, 1, 2, 3, 4, 5].map(function (f) {
-      var cv = document.createElement('canvas'); cv.width = cv.height = 128;
-      var c = cv.getContext('2d');
-      c.fillStyle = '#ffffff'; c.fillRect(0, 0, 128, 128);
-      QB.paintIcon(c, f, 0, 0, 128);
-      var t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; return t;
-    });
+    var cv = document.createElement('canvas'); cv.width = 768; cv.height = 512;
+    var c = cv.getContext('2d'); c.fillStyle = '#ffffff'; c.fillRect(0, 0, 768, 512);
+    [0, 1, 2, 3, 5].forEach(function (f) { QB.paintIcon(c, f, f % 3 * 256, f < 3 ? 0 : 256, 256); });
+    ICON_TEX = new T.CanvasTexture(cv); ICON_TEX.colorSpace = T.SRGBColorSpace; ICON_TEX.anisotropy = 4;
     return ICON_TEX;
   }
   function sprite(T, ch) {
@@ -478,7 +497,8 @@
     for (var i = 0; i < 8; i++) { c.fillStyle = i % 2 ? a : b; c.fillRect(0, i * 8, 64, 8); }
     var t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; return t;
   }
-  function buildHat(T, key) {
+  function buildHat(T, key) { return QB.bakeGroup ? QB.bakeGroup(T, hatParts(T, key)) : hatParts(T, key); }
+  function hatParts(T, key) {
     var g = new T.Group(), m;
     function add(geo, material, x, y, z) { var me = new T.Mesh(geo, material); me.position.set(x || 0, y || 0, z || 0); me.castShadow = true; g.add(me); return me; }
     if (key === 'party') {
@@ -566,18 +586,19 @@
     this.kind = opts.kind || 'hero';
     this.W = opts.w || (this.kind === 'hero' ? 5 : 1); this.D = opts.d || (this.kind === 'hero' ? 5 : 1); this.tile = 1;
     this.blockedTiles = {}; this.nextIdle = 2;
-    this.actors = {}; this.anims = []; this.parts = []; this.tags = true;
+    this.actors = {}; this.anims = []; this.parts = []; this.tags = true; this.vnow = 0; this.touchables = []; this.slowN = 0; this.fastN = 0;
     container.classList.add('qb-stage');
     QB.lastStage = this;   // handy for tests and the console
     this.el = container;
     var r = this.renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: !!opts.keep });
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-    r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+    this.ratio = Math.min(window.devicePixelRatio || 1, 1.75); r.setPixelRatio(this.ratio);
+    r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap;
     container.appendChild(r.domElement);
     this.overlay = document.createElement('div'); this.overlay.className = 'qb-overlay'; container.appendChild(this.overlay);
     var sc = this.scene = new T.Scene();
     this.camera = new T.PerspectiveCamera(opts.fov || 34, 1, .1, 400);
-    sc.add(new T.HemisphereLight('#fff7ea', '#c7a6ff', 1.25));
+    this.hemi = new T.HemisphereLight('#fff7ea', '#c7a6ff', 1.25); sc.add(this.hemi);
+    this.rim = new T.DirectionalLight('#ffd9ec', .55); this.rim.position.set(-4, 3, -6); sc.add(this.rim);   // an edge of light from behind
     var sun = this.sun = new T.DirectionalLight('#ffffff', 2.1);
     var big = Math.max(this.W, this.D) * .75 + 3;
     sun.position.set(big * .6, big * 1.6, big * .9); sun.castShadow = true;
@@ -588,10 +609,11 @@
     this.look = new T.Vector3(0, .3, 0); this.camGoal = new T.Vector3(); this.zoom = 1;
     this.ray = new T.Raycaster(); this.clock = new T.Clock();
     this._resize = function () { self.resize(); };
+    if (window.IntersectionObserver) { this._io = new IntersectionObserver(function (es) { self.away = !es[es.length - 1].isIntersecting; }, { rootMargin: '80px' }); this._io.observe(container); }
     if (window.ResizeObserver) { this._ro = new ResizeObserver(this._resize); this._ro.observe(container); } else window.addEventListener('resize', this._resize);
     this.resize();
     this._input();
-    this._loop = function () { if (self.dead) return; self.raf = requestAnimationFrame(self._loop); if (!QB.paused) self.frame(); };   // QB.paused: the cubes are asleep (Tuck-in Time)
+    this._loop = function () { if (self.dead) return; self.raf = requestAnimationFrame(self._loop); if (!QB.paused && !self.away) self.frame(); };   // QB.paused: the cubes are asleep (Tuck-in Time)
     this.raf = requestAnimationFrame(this._loop);
     if (opts.snap) {
       var snap = document.createElement('button'); snap.type = 'button'; snap.className = 'qb-sound qb-snap'; snap.setAttribute('aria-label', 'Take a photo'); snap.textContent = '📸';
@@ -617,13 +639,17 @@
   };
   Stage.prototype.placeCamera = function (snap) {
     var a = this.aspect || 1, c = this.camera;
-    if (this.kind === 'hero') { var d = (a < 0.9 ? 7.2 : 5.9) * (this.opts.dist || 1); this.heroD = d; this.camGoal.set(0, d * .58, d); this.look.set(0, .3, 0); }
+    if (this.kind === 'hero') { var d = (a < 0.9 ? 7.2 : 5.9) * (this.opts.dist || 1); this.heroD = d; this.camGoal.set(0, d * .5, d); this.look.set(0, .45, 0); }
+    else if (this.kind === 'scene') { var ds = (a < 0.8 ? 8.6 : a < 1.25 ? 7.4 : 6.2) * (this.opts.dist || 1); this.heroD = ds; this.camGoal.set(0, ds * (this.opts.high || .34), ds); this.look.set(0, this.opts.lookY || .7, 0); }
     else if (this.kind === 'cubby') { var span = Math.max(this.W, this.D / Math.max(a, .6) * 1.25), dd = Math.max(span * 1.02 + 1.6, (this.W / 2 + .7) / (Math.tan(this.camera.fov * Math.PI / 360) * a) / 1.154); this.camGoal.set(0, dd * .85, dd * .78); this.look.set(0, 0, .3); }
     else if (this.kind === 'world') { var z = (a < 0.9 ? 13.5 : 11.5) * this.zoom, tg = this.follow || new this.T.Vector3(); this.camGoal.set(tg.x, z * .95, tg.z + z * .8); this.look.set(tg.x, 0, tg.z - .5); }
     if (snap) { c.position.copy(this.camGoal); c.lookAt(this.look); }
   };
   Stage.prototype.frame = function () {
-    var dt = Math.min(.05, this.clock.getDelta()), now = performance.now(), T = this.T, self = this;
+    var raw = Math.min(.25, this.clock.getDelta()), T = this.T, self = this, z = QB.drowsy || 0;
+    this.pace(raw);
+    raw *= 1 - .6 * z;   // Natural end: everything on the stage slows down with the cubes
+    var dt = Math.min(.05, raw), now = this.vnow += raw * 1000;
     this.time = (this.time || 0) + dt;
     // animations
     for (var i = this.anims.length - 1; i >= 0; i--) {
@@ -644,11 +670,11 @@
     if (this.kind === 'world' && this.follow) this.placeCamera(false);
     if (this.kind === 'hero') {   // gently follow the cube around the mat
       var first = this.actors[Object.keys(this.actors)[0]], fx = first ? first.root.position.x : 0, fz = first ? first.root.position.z : 0;
-      this.camGoal.x = Math.sin(this.time * .35) * .5 + fx * .45; this.camGoal.z = (this.heroD || 5) + fz * .4;
+      this.camGoal.x = (QB.calm() ? 0 : Math.sin(this.time * .35) * .5) + fx * .45; this.camGoal.z = (this.heroD || 5) + fz * .4;
       this.look.x += (fx * .55 - this.look.x) * .06; this.look.z += (fz * .5 - this.look.z) * .06;
     }
     if (this.opts.idle && this.time > this.nextIdle) {   // cubes do little things on their own
-      this.nextIdle = this.time + 1.4 + Math.random() * 2.2;
+      this.nextIdle = this.time + (QB.calm() ? 5 : 1.4) + Math.random() * 2.2 + z * 2;
       var idle = Object.keys(this.actors).map(function (k) { return self.actors[k]; }).filter(function (x) { return !x.selected && !x.busy && !x.rolling && !x.waiting; });
       if (idle.length) pick(idle).idle();
     }
@@ -659,7 +685,7 @@
     this.renderer.render(this.scene, this.camera);
     this.updateOverlay();
   };
-  Stage.prototype.anim = function (dur, fn, done) { this.anims.push({ t0: performance.now(), dur: dur, fn: fn, done: done }); };
+  Stage.prototype.anim = function (dur, fn, done) { this.anims.push({ t0: this.vnow, dur: dur, fn: fn, done: done }); };
   Stage.prototype.burst = function (pos, chars, n, o) {
     var T = this.T; o = o || {};
     for (var i = 0; i < n; i++) {
@@ -678,6 +704,7 @@
   };
   Stage.prototype.pop = function (actor, text, cls, color) {
     var el = document.createElement('div'); el.className = 'qb-pop ' + (cls || ''); el.textContent = text;
+    if (arguments[4]) { var em = document.createElement('i'); em.textContent = arguments[4]; el.insertBefore(em, el.firstChild); }   // the picture says it without sound or letters
     if (color) el.style.color = color;
     el._actor = actor; el._dy = cls === 'small' ? 1.9 : 1.45;
     this.overlay.appendChild(el); this.place(el);
@@ -733,34 +760,8 @@
     }
     var c = this.tileToWorld(pos.x, pos.z); this.eggG.position.set(c.x, 0, c.z); this.eggPos = pos;
   };
-  /* Seasonal decorations around the edge (no tiles) and weather. */
-  Stage.prototype.decorate = function (season) {
-    var T = this.T, self = this, set = { halloween: ['🎃', '🎃', '👻', '🕸️'], winter: ['⛄', '🎄', '🎁', '❄️'], spring: ['🌷', '🌸', '🐣', '🌼'], summer: ['🌴', '⛱️', '🍉', '🌻'] }[season];
-    if (!set) return;
-    var R = this.kind === 'world' ? Math.max(this.W, this.D) * .62 : Math.max(this.W, this.D) * .62 + .6, n = this.kind === 'world' ? 16 : 7;
-    for (var i = 0; i < n; i++) {
-      var a = i / n * 6.283 + .2, s = new T.Sprite(sprite(T, set[i % set.length]));
-      var sz = this.kind === 'world' ? 1.3 : .8; s.scale.set(sz, sz, sz);
-      s.position.set(Math.cos(a) * R, sz / 2 - .1, Math.sin(a) * R * (this.kind === 'world' ? 1 : .8));
-      this.scene.add(s);
-    }
-    var flyers = [], ch = { halloween: '🦇', winter: '❄️', spring: '🦋', summer: '🦋' }[season];
-    var count = season === 'winter' ? 60 : 8;
-    for (var j = 0; j < count; j++) {
-      var f = new T.Sprite(sprite(T, ch)); var z = season === 'winter' ? .25 : .55; f.scale.set(z, z, z);
-      f.userData = { a: Math.random() * 6.283, r: 2 + Math.random() * this.W * .45, h: 2 + Math.random() * 4, sp: .3 + Math.random() * .5 };
-      f.position.set((Math.random() - .5) * this.W * 1.2, Math.random() * 9, (Math.random() - .5) * this.D * 1.2);
-      this.scene.add(f); flyers.push(f);
-    }
-    this.weather = function (dt) {
-      flyers.forEach(function (f) {
-        var u = f.userData;
-        if (season === 'winter') { f.position.y -= dt * (.6 + u.sp); f.position.x += Math.sin(self.time + u.a) * dt * .3; if (f.position.y < 0) f.position.y = 9; }
-        else { u.a += dt * u.sp; f.position.set(Math.cos(u.a) * u.r, u.h + Math.sin(self.time * 3 + u.a) * .3, Math.sin(u.a) * u.r * .7); }
-      });
-    };
-  };
   Stage.prototype.setNight = function () {
+    this.el.classList.add('qb-night');
     var T = this.T;
     this.night = true;
     this.scene.children.forEach(function (o) { if (o.isHemisphereLight) { o.intensity = .6; o.color.set('#9fa8ff'); } });
@@ -789,23 +790,75 @@
     return hit ? hit.object.userData.actor : null;
   };
   Stage.prototype._input = function () {
+    /* One finger is enough, and a wobbly one is fine: the first touch counts, others are ignored until it lifts. A
+       resting palm (a very wide touch) only tickles. Anything up to 28 px of slip is still a tap, however long it takes. */
     var self = this, el = this.renderer.domElement, start = null;
-    el.addEventListener('pointerdown', function (e) { start = { x: e.clientX, y: e.clientY, t: Date.now() }; });
+    el.addEventListener('pointerdown', function (e) {
+      if (start && Date.now() - start.t < 8000) return;
+      start = { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now(), palm: e.pointerType === 'touch' && Math.max(e.width || 0, e.height || 0) > 90 };
+      var a = self.nearAt(e.clientX, e.clientY);
+      if (a) a.poke(self.sideOf(a, e));
+    });
     el.addEventListener('pointerup', function (e) {
-      if (!start) return;
-      var dx = e.clientX - start.x, dy = e.clientY - start.y, dist = Math.sqrt(dx * dx + dy * dy);
+      if (!start || start.id !== e.pointerId) return;
+      var dx = e.clientX - start.x, dy = e.clientY - start.y, dist = Math.sqrt(dx * dx + dy * dy), palm = start.palm;
       start = null;
-      if (dist > 28 && self.onSwipe) self.onSwipe(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'E' : 'W') : (dy > 0 ? 'S' : 'N'));
-      else if (dist <= 12 && self.onPick) self.onPick(self.pickAt(e.clientX, e.clientY), e);
+      if (palm) return;
+      if (dist > 28 && self.onSwipe) { self.onSwipe(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'E' : 'W') : (dy > 0 ? 'S' : 'N')); return; }
+      if (dist > 28) return;
+      var a = self.nearAt(e.clientX, e.clientY);
+      if (a) { if (self.onPick) self.onPick(a, e); }
+      else if (!self.touchScenery(e.clientX, e.clientY)) self.touchGround(e.clientX, e.clientY);
+    });
+    ['pointercancel', 'lostpointercapture'].forEach(function (k) { el.addEventListener(k, function (e) { if (start && start.id === e.pointerId) start = null; }); });
+    el.addEventListener('pointermove', function (e) {   // the cubes' eyes follow the finger
+      var r = el.getBoundingClientRect(); self.point = { x: e.clientX - r.left, y: e.clientY - r.top, until: self.vnow + 1800 };
     });
     el.addEventListener('wheel', function (e) {
       if (self.kind !== 'world') return;
       e.preventDefault(); self.zoom = Math.max(.55, Math.min(1.8, self.zoom * (e.deltaY > 0 ? 1.08 : .92)));
     }, { passive: false });
   };
+  /* The cube at a point, or the nearest one whose middle is within a small child's finger of it. */
+  Stage.prototype.nearAt = function (cx, cy) {
+    var hit = this.pickAt(cx, cy); if (hit) return hit;
+    var r = this.renderer.domElement.getBoundingClientRect(), best = null, bd = 46, self = this;
+    Object.keys(this.actors).forEach(function (k) { var a = self.actors[k], s = self.screen(a.root.position), d = Math.hypot(cx - r.left - s.x, cy - r.top - s.y); if (!s.behind && d < bd) { bd = d; best = a; } });
+    return best;
+  };
+  Stage.prototype.sideOf = function (a, e) { var s = this.screen(a.root.position), r = this.el.getBoundingClientRect(); return Math.max(-1, Math.min(1, (e.clientX - r.left - s.x) / 60)); };
+  /* Trees, clouds, the sun ...: touchables = [{pos() -> Vector3, r (px), touch()}] registered by qb-scene.js */
+  Stage.prototype.touchScenery = function (cx, cy) {
+    var r = this.renderer.domElement.getBoundingClientRect(), self = this, best = null, bd = 1e9;
+    this.touchables.forEach(function (t) { var s = self.screen(t.pos()), d = Math.hypot(cx - r.left - s.x, cy - r.top - s.y); if (!s.behind && d < (t.r || 40) && d < bd) { bd = d; best = t; } });
+    if (best) best.touch();
+    return !!best;
+  };
+  /* The ground answers too: something small pops up where the finger was, and the cubes look at it. */
+  Stage.prototype.touchGround = function (cx, cy) {
+    var r = this.renderer.domElement.getBoundingClientRect(), T = this.T;
+    this.ray.setFromCamera(new T.Vector2((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1), this.camera);
+    var p = new T.Vector3(), hit = this.ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), 0), p);
+    if (!hit || p.length() > (this.kind === 'world' ? 40 : 14)) p.copy(this.ray.ray.direction).multiplyScalar(8).add(this.camera.position);
+    this.burst(p, this.kind === 'world' ? ['✨', '🌼'] : [pick(['🌼', '⭐', '🫧', '🍀', '🐞'])], 2, { up: 1.5, speed: .5, g: 2.2, size: .42, life: 1 });
+    this.point = { x: cx - r.left, y: cy - r.top, until: this.vnow + 1600 };
+    QB.sfx('pop');
+  };
+  /* Keep it smooth on a cheap tablet: after a run of slow frames draw fewer pixels, then stop drawing real shadows (the
+     painted shadow under each cube stays). */
+  Stage.prototype.pace = function (dt) {
+    if (dt > .24 || document.hidden) return;
+    this.ms = (this.ms || 16) * .95 + dt * 1000 * .05;
+    if (dt > .028) this.slowN++; else this.slowN = Math.max(0, this.slowN - 1);
+    if (this.slowN < 45) return;
+    this.slowN = 0;
+    if (this.ratio > 1) { this.ratio = Math.max(1, this.ratio - .35); this.renderer.setPixelRatio(this.ratio); this.resize(); }
+    else if (this.renderer.shadowMap.enabled) { this.renderer.shadowMap.enabled = false; this.sun.castShadow = false; this.scene.traverse(function (o) { if (o.material) [].concat(o.material).forEach(function (m) { m.needsUpdate = true; }); }); }
+  };
   Stage.prototype.destroy = function () {
     this.dead = true; cancelAnimationFrame(this.raf);
     if (this._music) { this._music = false; QB.music.remove(); }
+    if (this._io) this._io.disconnect();
     if (this._ro) this._ro.disconnect(); else window.removeEventListener('resize', this._resize);
     var self = this;
     Object.keys(this.actors).forEach(function (k) { self.actors[k].dispose(); });
@@ -825,12 +878,9 @@
     var T = this.T;
     var mat1 = new T.Mesh(new T.CylinderGeometry(2.3, 2.45, .24, 48), [mat(T, '#ffd23f'), mat(T, '#fff', { map: checker(T, 8, '#ffe0ee', '#fff6fb') }), mat(T, '#ffd23f')]);
     mat1.position.y = -.12; mat1.receiveShadow = true; this.scene.add(mat1);
-    var ring = new T.Mesh(new T.TorusGeometry(2.3, .09, 12, 64), mat(T, '#ff5fa2'));
-    ring.rotation.x = Math.PI / 2; ring.position.y = 0; this.scene.add(ring);
-    for (var i = 0; i < 14; i++) {
-      var a = i / 14 * 6.283, s = new T.Mesh(new T.SphereGeometry(.07, 10, 8), mat(T, ['#34d6c4', '#ffd23f', '#a07bff', '#6cc6ff'][i % 4]));
-      s.position.set(Math.cos(a) * 2.3, .08, Math.sin(a) * 2.3); this.scene.add(s);
-    }
+    var B = QB.builder(T); B.add(new T.TorusGeometry(2.3, .09, 12, 64), '#ff5fa2', 0, 0, 0, { rx: Math.PI / 2 });
+    for (var i = 0; i < 14; i++) { var a = i / 14 * 6.283; B.add(new T.SphereGeometry(.07, 10, 8), ['#34d6c4', '#ffd23f', '#a07bff', '#6cc6ff'][i % 4], Math.cos(a) * 2.3, .08, Math.sin(a) * 2.3); }
+    this.scene.add(B.mesh({ roughness: .45 }));
   };
   Stage.prototype.cubbyGround = function (toys) {
     var T = this.T, W = this.W, D = this.D;
@@ -861,12 +911,12 @@
     for (var i = 0; i < 7; i++) {
       var cl = new T.Group(); var cm = mat(T, '#ffffff', { roughness: .9 });
       for (var j = 0; j < 4; j++) { var b = new T.Mesh(new T.SphereGeometry(.7 + Math.random() * .5, 16, 12), cm); b.position.set(j * .9 - 1.3, Math.random() * .3, Math.random() * .4); cl.add(b); }
-      cl.position.set((Math.random() - .5) * W * 1.6, 7 + Math.random() * 3, -D * .2 - Math.random() * D * .9); cl.userData.drift = .2 + Math.random() * .3;
+      QB.bakeGroup(T, cl); cl.position.set((Math.random() - .5) * W * 1.6, 7 + Math.random() * 3, -D * .2 - Math.random() * D * .9); cl.userData.drift = .2 + Math.random() * .3;
       this.scene.add(cl); (this.clouds = this.clouds || []).push(cl);
     }
     var sunS = this.sunSprite = new T.Sprite(sprite(T, '🌞')); sunS.scale.set(4, 4, 4); sunS.position.set(W * .45, 11, -D * .9); this.scene.add(sunS);
     var cols = ['#ff5f5f', '#ff9a3d', '#ffd23f', '#4cd964', '#6cc6ff', '#a07bff'];
-    cols.forEach(function (c, k) { var rb = new T.Mesh(new T.TorusGeometry(W * .55 - k * .45, .22, 10, 64, Math.PI), mat(T, c, { roughness: .6 })); rb.position.set(-W * .15, -.4, -D * .78); self.scene.add(rb); });
+    var RB = QB.builder(T); cols.forEach(function (c, k) { RB.add(new T.TorusGeometry(W * .55 - k * .45, .22, 10, 64, Math.PI), c, -W * .15, -.4, -D * .78); }); this.scene.add(RB.mesh({ roughness: .6 }));
   };
   /* One prop at world x, z: gazebo, lolly, jelly, mushroom, donut, gumdrop, pinwheel, and the Cubby toys. */
   Stage.prototype.prop = function (p, x, z) {
@@ -922,6 +972,7 @@
       add(new T.SphereGeometry(.12, 12, 10), mat(T, '#ff3b3b'), 0, 1.36, 0);
       add(new T.BoxGeometry(.24, .34, .05), mat(T, '#8b5a3c'), 0, .2, .5);
     }
+    QB.bakeGroup(T, g);
     g.position.set(x, 0, z);
     g.rotation.y = g.rotation.y || (p.kind === 'lolly' ? Math.random() * .6 - .3 : 0);
     this.scene.add(g);
@@ -953,11 +1004,14 @@
     var T = stage.T;
     this.stage = stage; this.d = d;
     this.size = (d.grown === false ? .6 : .9) * (d.scale || 1);
-    this.root = new T.Group(); this.squash = new T.Group(); this.root.add(this.squash);
+    /* root (place) > feet (a springy squash that starts at the ground: pokes, landings) > lift > squash (the six events) */
+    this.root = new T.Group(); this.squash = new T.Group(); this.feet = new T.Group(); this.lift = new T.Group();
+    this.root.add(this.feet); this.feet.add(this.lift); this.lift.add(this.squash);
+    this.feet.position.y = -this.size / 2; this.lift.position.y = this.size / 2;
+    this.sq = 0; this.sqv = 0; this.tilt = 0; this.tiltv = 0;
     this.cv = document.createElement('canvas'); this.cv.width = this.cv.height = 256;
     this.tex = new T.CanvasTexture(this.cv); this.tex.colorSpace = T.SRGBColorSpace; this.tex.anisotropy = 4;
-    var icons = iconTextures(T), col = d.color || '#ff5fa2';
-    this.mats = [0, 1, 2, 3, 4, 5].map(function (f) { return f === 4 ? mat(T, '#ffffff', { map: this.tex, roughness: .45 }) : mat(T, col, { map: icons[f], roughness: .45 }); }, this);
+    this.mats = [mat(T, d.color || '#ff5fa2', { map: iconTextures(T), roughness: .42 }), mat(T, '#ffffff', { map: this.tex, roughness: .42 })];   // body, face
     var geo = roundedBox(T, this.size); geo._shared = true;
     this.mesh = new T.Mesh(geo, this.mats); this.mesh.castShadow = true; this.mesh.receiveShadow = true;
     this.mesh.userData.actor = this;
@@ -966,8 +1020,9 @@
     this.squash.position.y = 0;
     this.root.position.y = this.size / 2;
     stage.scene.add(this.root);
+    this.blob = QB.blob(T); this.blob.scale.setScalar(this.size * 1.75); stage.scene.add(this.blob);
     this.look = { x: 0, y: 0, vx: 0, vy: 0 };
-    this.nextBlink = performance.now() + 1500 + Math.random() * 3000;
+    this.nextBlink = stage.vnow + 1500 + Math.random() * 3000; this.nextYawn = stage.vnow + 2500 + Math.random() * 5000;
     this.setOrient(d.orient || QB.START);
     this.place(d.x || 0, d.z || 0);
     this.setHat(d.hat);
@@ -999,7 +1054,7 @@
   Actor.prototype.setData = function (d) {
     var self = this, oldGrown = this.d.grown;
     Object.keys(d).forEach(function (k) { self.d[k] = d[k]; });
-    this.mats.forEach(function (m, i) { if (i !== 4) m.color.set(self.d.color || '#ff5fa2'); });
+    this.mats[0].color.set(self.d.color || '#ff5fa2');
     if ((d.hat || '') !== (this._hatKey || '')) { this._hatKey = d.hat || ''; this.setHat(d.hat); }
     if (d.grown && oldGrown === false) this.growUp();
     this.repaint();
@@ -1007,7 +1062,7 @@
   Actor.prototype.repaint = function () {
     var c = this.cv.getContext('2d'), self = this;
     c.clearRect(0, 0, 256, 256);
-    var ex = this.expr;
+    var ex = this.expr || this.mood || this.sleepyFace();
     QB.paintFace(c, 256, this.d, { blink: this.blinking, look: this.look, eyes: ex ? ex[0] : null, mouth: ex ? ex[1] : null, spin: this.stage.time * 6,
       onImg: function () { self.repaint(); } });
     this.tex.needsUpdate = true;
@@ -1016,17 +1071,45 @@
     var need = false;
     if (!this.blinking && now > this.nextBlink) { this.blinking = true; this.blinkEnd = now + 140; need = true; }
     else if (this.blinking && now > this.blinkEnd) { this.blinking = false; this.nextBlink = now + 2200 + Math.random() * 4000; need = true; }
-    if (+this.d.eyes === 1 && !this.expr) {   // googly pupils wobble
-      var L = this.look; L.vx += (-L.x * 40 - L.vx * 3) * dt; L.vy += (-L.y * 40 - L.vy * 3) * dt; L.x += L.vx * dt; L.y += L.vy * dt;
-      if (Math.abs(L.vx) + Math.abs(L.vy) > .02) need = true;
+    if (!this.expr && [0, 1, 6, 7].indexOf(+this.d.eyes) >= 0) {   // these eyes look around: at the finger when there is one
+      var L = this.look, P = this.stage.point, tx = 0, ty = 0, g = +this.d.eyes === 1;
+      if (P && now < P.until) { var s0 = this.stage.screen(this.root.position), ln = Math.hypot(P.x - s0.x, P.y - s0.y) || 1, k = Math.min(1, ln / 60); tx = (P.x - s0.x) / ln * k; ty = (P.y - s0.y) / ln * k; }
+      L.vx += ((tx - L.x) * 40 - L.vx * (g ? 3 : 9)) * dt; L.vy += ((ty - L.y) * 40 - L.vy * (g ? 3 : 9)) * dt; L.x += L.vx * dt; L.y += L.vy * dt;
+      if (Math.abs(L.x - (this._lx || 0)) + Math.abs(L.y - (this._ly || 0)) > .07) { this._lx = L.x; this._ly = L.y; need = true; }
     }
+    var z = QB.drowsy || 0, zs = z >= 1 ? 3 : z > .66 ? 2 : z > .25 ? 1 : 0;
+    if (zs !== this._zs) { this._zs = zs; need = true; }
+    if (zs && zs < 3 && now > this.nextYawn && !this.busy && !this.rolling) { this.nextYawn = now + 5200 - z * 2200 + Math.random() * 3000; this.yawn(); }
+    if (zs === 3 && now > this.nextYawn) { this.nextYawn = now + 2600 + Math.random() * 2600; var zt = this.root.position.clone(); zt.y += this.size * .7; this.stage.burst(zt, '💤', 1, { up: .5, g: -.12, speed: .12, life: 2, size: .4 }); }
     if (this.expr && this.expr[0] === 9) need = true;
     if (need) this.repaint();
     if (this.hat && this.hat.userData.spin) this.hat.userData.spin.rotation.y += dt * (this.rolling ? 22 : 6);
     if (this.hat && this.hat.userData.bob) this.hat.userData.bob.position.y = .32 + Math.sin(this.stage.time * 3) * .04;
-    if (!this.busy && !this.rolling) { var br = Math.sin(this.stage.time * 2.2 + this.root.position.x) * .015; this.squash.scale.set(1 - br, 1 + br, 1 - br); }
+    if (!this.busy && !this.rolling) { var br = Math.sin(this.stage.time * (2.2 + z) + this.root.position.x) * (.015 + z * .02); this.squash.scale.set(1 - br, 1 + br, 1 - br); }
+    // the jelly: a spring from the ground up. Sleepy cubes sink a little and lean.
+    var rest = -.13 * z; this.sqv += ((rest - this.sq) * 210 - this.sqv * 11) * dt; this.sq = Math.max(-.45, Math.min(.35, this.sq + this.sqv * dt));
+    this.tiltv += ((z >= 1 ? (this.lean || 0) : 0) * 90 - this.tilt * 90 - this.tiltv * 8) * dt; this.tilt += this.tiltv * dt;
+    this.feet.scale.set(1 - this.sq * .55, 1 + this.sq, 1 - this.sq * .55); this.feet.rotation.z = this.tilt;
+    if (this.blob) { var up = Math.max(0, this.root.position.y - this.size / 2 + this.squash.position.y); this.blob.position.set(this.root.position.x, (this.floorY || 0) + .012, this.root.position.z); this.blob.scale.setScalar(this.size * 1.75 * (1 - Math.min(.55, up * .22))); this.blob.material.opacity = .42 * (1 - Math.min(.75, up * .32)); }
     if (this.ring) { this.ring.position.set(this.root.position.x, .02, this.root.position.z); this.ring.scale.setScalar(1 + Math.sin(this.stage.time * 5) * .06); }
   };
+  Actor.prototype.sleepyFace = function () {
+    var z = QB.drowsy || 0;
+    return z >= 1 ? [11, 12] : z > .66 ? [3, 12] : z > .25 ? [14, null] : null;
+  };
+  Actor.prototype.yawn = function () {
+    var self = this, st = this.stage, top = this.root.position.clone(); top.y += this.size * .7;
+    this.face(11, 11, 1500); this.sqv += 1.6;
+    st.anim(1300, function (p) { self.lift.rotation.x = -Math.sin(p * Math.PI) * .16; }, function () { self.lift.rotation.x = 0; });
+    st.burst(top, '🥱', 1, { up: .7, g: -.2, speed: .15, life: 1.5, size: .5 });
+  };
+  /* A finger on the cube: it squishes under it, leans away and makes a face, before anything else happens. */
+  Actor.prototype.poke = function (side) {
+    this.sqv -= 4.2; this.tiltv -= (side || 0) * 1.6;
+    if (!this.expr && !this.rolling && (QB.drowsy || 0) < 1) this.face(10, pick([3, 1, 2]), 420);
+  };
+  /* A lasting face (New words, stories): [eyes, mouth] or null */
+  Actor.prototype.setMood = function (m) { this.mood = m || null; this.repaint(); };
   Actor.prototype.select = function (on) {
     var T = this.stage.T;
     if (on && !this.ring) {
@@ -1070,7 +1153,8 @@
       if (move) self.place(self.d.x + dv[0], self.d.z + dv[1]); else { self.root.position.x = start.x; self.root.position.z = start.z; }
       self.setOrient(newO);
       self.rolling = false;
-      self.stage.anim(160, function (p) { var s = Math.sin(p * Math.PI) * .12; self.squash.scale.set(1 + s, 1 - s, 1 + s); });
+      self.sqv -= 5.5; self.tiltv -= dv[0] * 1.2;   // it lands with some weight
+      if (!QB.calm()) { var ft = self.root.position.clone(); ft.y = .08; self.stage.burst(ft, '💨', 2, { up: .5, g: .8, speed: .9, size: .26, life: .5, spread: .8 }); }
       if (done) done(newO);
     });
     return newO;
@@ -1080,7 +1164,8 @@
     QB.sfx('bonk');
     this.stage.anim(260, function (p) { var o = Math.sin(p * Math.PI) * .18; self.root.position.x = sx + dv[0] * o; self.root.position.z = sz + dv[1] * o; self.squash.rotation.z = Math.sin(p * Math.PI * 3) * .1; },
       function () { self.root.position.x = sx; self.root.position.z = sz; self.squash.rotation.z = 0; });
-    this.stage.pop(this, 'BONK!', 'small', '#ffd23f');
+    this.face(10, 3, 700); this.sqv -= 3;
+    this.stage.pop(this, 'BONK!', 'small', '#ffd23f', '💫');
   };
   Actor.prototype.hopTo = function (x, z, o) {
     var self = this, s = this.stage.tileToWorld(this.d.x, this.d.z), t = this.stage.tileToWorld(x, z), h = this.size / 2;
@@ -1097,6 +1182,9 @@
   Actor.prototype.idle = function () {
     var st = this.stage, self = this, top = this.root.position.clone(), kind = pick(['hop', 'wiggle', 'yawn', 'giggle', 'look', 'spin', 'kiss']);
     top.y += this.size * .7;
+    if ((QB.drowsy || 0) >= 1) return;
+    if ((QB.drowsy || 0) > .4) { this.yawn(); return; }
+    if (QB.calm() && ['hop', 'spin'].indexOf(kind) >= 0) kind = 'look';
     this.busy = true;
     var end = function () { self.busy = false; self.squash.position.y = 0; self.squash.rotation.set(0, 0, 0); };
     if (kind === 'hop') st.anim(520, function (p) { self.squash.position.y = Math.abs(Math.sin(p * Math.PI * 2)) * .28; }, end);
@@ -1121,8 +1209,9 @@
     var E = QB.EVENTS[ev] || {};
     this.busy = true;
     this.express(ev, 1700);
-    st.pop(this, E.label || ev, '', E.color);
+    st.pop(this, E.label || ev, '', E.color, E.emoji);
     QB.sfx(ev);
+    if (QB.picture) QB.picture(st, this, ev, reward);   // qb-scene.js: every sound also has something to see
     var end = function () { self.busy = false; self.squash.position.y = 0; self.squash.rotation.set(0, 0, 0); self.squash.scale.set(1, 1, 1); self.mats.forEach(function (m) { m.emissive && m.emissive.set('#000000'); }); };
     if (ev === 'boing') {
       st.anim(1000, function (p) {
@@ -1155,7 +1244,7 @@
       st.anim(1400, function (p) {
         self.squash.rotation.y = p * Math.PI * 4;
         var hue = (p * 4) % 1, col = new T.Color().setHSL(hue, 1, .5);
-        self.mats.forEach(function (m, i) { if (i !== 4) m.emissive.copy(gold ? new T.Color('#ffc400') : col).multiplyScalar(.45 * Math.sin(p * Math.PI)); });
+        self.mats.forEach(function (m, i) { if (i === 0) m.emissive.copy(gold ? new T.Color('#ffc400') : col).multiplyScalar(.45 * Math.sin(p * Math.PI)); });
       }, end);
       st.burst(top, gold ? ['🌟', '✨', '💰'] : ['🎵', '🎶', '✨'], gold ? 20 : 10, { up: 2.2, speed: 1.6, g: 1 });
       if (gold) setTimeout(function () { st.pop(self, 'GOLDEN!', '', '#ffd23f'); QB.sfx('golden'); }, 700);
@@ -1163,8 +1252,8 @@
     if (reward) {
       setTimeout(function () {
         var bits = [];
-        if (reward.sparkles) bits.push('+' + reward.sparkles + ' ✨');
-        if (reward.love) bits.push('+' + reward.love + ' 💖');
+        if (reward.sparkles) bits.push('+' + reward.sparkles + ' ' + '✨✨✨✨✨'.slice(0, Math.min(5, reward.sparkles)));
+        if (reward.love) bits.push('+' + reward.love + ' ' + (reward.love > 20 ? '💖💖💖' : '💖'));
         if (bits.length) st.pop(self, bits.join('  '), 'small');
         if (reward.grew) { self.growUp(); st.pop(self, 'ALL GROWN UP!', '', '#34d6c4'); QB.sfx('baby'); }
       }, 900);
@@ -1179,12 +1268,12 @@
       var s = (from + (to - from) * (p < .7 ? p / .7 * 1.15 : 1.15 - (p - .7) / .3 * .15)) / from;
       self.squash.scale.set(s, s, s);
     }, function () {
-      self.mesh.geometry = geo; self.size = to; self.squash.scale.set(1, 1, 1); self.root.position.y = to / 2;
+      self.mesh.geometry = geo; self.size = to; self.feet.position.y = -to / 2; self.lift.position.y = to / 2; self.squash.scale.set(1, 1, 1); self.root.position.y = to / 2;
       self.setHat(self.d.hat);
     });
   };
   Actor.prototype.dispose = function () {
-    this.stage.scene.remove(this.root);
+    this.stage.scene.remove(this.root); this.stage.scene.remove(this.blob); this.blob.material.dispose();
     if (this.ring) this.select(false);
     this.mats.forEach(function (m) { m.dispose(); });
     this.tex.dispose();

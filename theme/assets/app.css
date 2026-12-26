@@ -3,7 +3,12 @@
    Restyle the app by changing the tokens at the top (both the light and the dark blocks). */
 
 /* core.css: design tokens + the shared components. Restyle an app mostly by changing the tokens below
-   (colours, fonts, radius, shadow); fonts are loaded in anvil.yaml head_html. Light and dark are both required. */
+   (colours, fonts, radius, shadow); fonts are the @font-face lines below. Light and dark are both required. */
+/* The app's own copies of its two fonts (Baloo 2, Lilita One; SIL Open Font License): no font service is contacted. */
+@font-face { font-family: "Baloo 2"; font-style: normal; font-weight: 400 800; font-display: swap; src: url("baloo2-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Baloo 2"; font-style: normal; font-weight: 400 800; font-display: swap; src: url("baloo2-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Lilita One"; font-style: normal; font-weight: 400; font-display: swap; src: url("lilita-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Lilita One"; font-style: normal; font-weight: 400; font-display: swap; src: url("lilita-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 :root {
   --c-bg: #fff4e0;          /* vanilla page */
   --c-surface: #ffffff;     /* cards, menus, inputs */
@@ -1173,3 +1178,15 @@ body.qb-sleepy::after { content: ""; position: fixed; inset: 0; z-index: 38; poi
 .ui .qb-sleep h2 { color: #fff4e0; font-size: clamp(1.7rem, 6vw, 2.4rem); margin: 0 0 8px; text-wrap: balance; }
 .anvil-role-qb-sleep-text { color: #d0c3ea; font-weight: 700; font-size: 1.05rem; }
 .qb-sleep .qb-hold { background: #31254f; color: #fff4e0; border-color: #110a20; box-shadow: 0 4px 0 #110a20; }
+
+/* =====================================================================================================
+   The living landscape (qb-scene.js): the sky behind every stage follows the time of day. qb-sky-* is set by S.sky(). */
+.qb-stage.qb-sky-day { background: linear-gradient(#7fd0ff, #c9efff 55%, #fff1dc); }
+.qb-stage.qb-sky-dawn { background: linear-gradient(#ffb3c7, #ffd9c0 55%, #fff0d0); }
+.qb-stage.qb-sky-dusk { background: linear-gradient(#7f70dd, #ff9dba 55%, #ffd2a0); }
+.qb-stage.qb-sky-night { background: linear-gradient(#17163f, #3c3280 60%, #6f5cae); }
+.qb-stage.qb-sky-space { background: linear-gradient(#0d0b2b, #241c5c 70%, #3a2d7c); }
+.qb-stage.qb-room-kitchen { background: #ffe6ee; }
+.qb-stage.qb-room-bed { background: #5d4bb0; }
+.qb-stage.qb-sky::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: #1a1450; opacity: calc(var(--qb-z, 0) * .34); }  /* the lights go down with the cubes (Natural end) */
+.qb-pop i { font-style: normal; margin-right: .3em; }

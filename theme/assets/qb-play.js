@@ -293,8 +293,9 @@
     if (!QB.glOK()) noGL(host, d, o.noGlText || 'Your browser can\'t show 3D, but you can still make cubes!');
     else ready = QB.three().then(function () {
       if (!alive) return;
-      stage = new QB.Stage(host, { kind: 'hero', dist: o.dist });
+      stage = new QB.Stage(host, { kind: 'hero', dist: (o.dist || 1) * .9, sound: o.sound });
       stage.heroGround();
+      stage.nature({ clear: 3.3, sx: 2.7, sy: .55, sz: -8.5 });
       actor = stage.add(d);
       if (o.canRoll !== false) {
         go = QB.roller(stage, { guest: !!o.guest, where: o.where || 'home', move: true, getActor: function () { return actor; },
@@ -306,7 +307,6 @@
         if (go) roll(stage.pushDir(a, e));
         else if (!a.busy && !a.rolling) a.play('love', null);
       };
-      if (o.season !== false && QB.season()) stage.decorate(QB.season());
       if (o.keys && go) offKeys = QB.keys(roll, function () { var r = host.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
     }).catch(failed(host));
     return {
@@ -352,7 +352,7 @@
     else ready = QB.three().then(function () {
       if (!alive) return;
       stage = new QB.Stage(host, { kind: 'cubby', w: MAT_W, d: MAT_D, idle: true, snap: true });
-      if (QB.season()) stage.decorate(QB.season());
+      stage.nature({ R: 24, y: -.34, clear: 6.4, k: 1.35, sx: 6, sy: 1, sz: -15, sk: 1.7 });
       stage.cubbyGround(data.toys || []);
       var pos = UI.store.get(posKey, {}), taken = {};
       cubes.forEach(function (c) {

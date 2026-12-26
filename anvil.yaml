@@ -563,9 +563,6 @@ native_deps:
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#fff4e0">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Lilita+One&display=swap" rel="stylesheet">
     <link id="ui-favicon" rel="icon" type="image/svg+xml" href="_/theme/icon.svg?v=5106292075">
     <link rel="apple-touch-icon" href="_/theme/icon-180.png?v=2d1d122e07">
     <script>
@@ -582,14 +579,14 @@ native_deps:
     })();
     </script>
 
-    <!-- Prepsto feedback panel: every "Submit feedback" link and button opens it (it is the only feedback channel). No floating button, no cookies, nothing loads until it is opened. Codes: APP_MAKER/prepsto-links.json -->
-    <script src="https://prepsto.com/_/theme/widget.js" data-prepsto="uvr5e6b" data-button="false" data-label="Submit feedback" async></script>
     <link rel="stylesheet" href="_/theme/icons.css?v=f9c5b793c2">
-    <link rel="stylesheet" href="_/theme/app.css?v=f28700cb41">
+    <link rel="stylesheet" href="_/theme/app.css?v=255f8e647f">
     <script src="_/theme/app-kit.js?v=d6b8dc91c2"></script>
     <script src="_/theme/ark-music.js?v=4ee0f1e082"></script>
-    <script src="_/theme/qb.js?v=86925cd87e"></script>
-    <script src="_/theme/qb-play.js?v=6c5a20c1b6"></script>
+    <script src="_/theme/qb.js?v=9ac7b93a93"></script>
+    <script src="_/theme/qb-scene.js?v=99ef92b869"></script>
+    <script src="_/theme/qb-play.js?v=7181e19c48"></script>
+    <script src="_/theme/qb-more.js?v=1cfb9bdead"></script>
 package_name: QuickyBricks
 runtime_options:
   client_version: '3'
