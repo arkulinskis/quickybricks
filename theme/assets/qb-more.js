@@ -277,7 +277,7 @@
     steps.slice().sort(function (a, b) { return a[2] - b[2]; }).forEach(function (b) { var x = ox + (b[0] - b[3] / 2) * u, y = oy - (b[1] + b[4]) * u, w = b[3] * u, h = b[4] * u; g.fillStyle = WOOD[b[6]]; g.strokeStyle = '#3b2a5a'; g.lineWidth = 5; QB.rrect(g, x + 1.5, y + 1.5, w - 3, h - 3, Math.min(10, h / 4)); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x + 8, y + 7, w - 16, Math.max(3, h * .12)); });
   };
   /* One block shape for the shopping row: [w, h] seen from the front */
-  QBP.blockThumb = function (cv, w, h, color) { QBP.buildThumb(cv, [[0, 0, 0, w, h, 1, color]], 44); };
+  QBP.blockThumb = function (cv, w, h, color) { QBP.buildThumb(cv, [[0, 0, 0, w, h, 1, color]], 56); };
   QBP.bricks = function (host, data, o) {
     o = o || {}; var stage = null, alive = true, blocks = [], ghost = null, me = null, n = 0, want = 0, over = false, U = 1, yaw = 0, spin = false, done = false, grp = null;
     var x1 = 0, y1 = 0; data.steps.forEach(function (b) { x1 = Math.max(x1, Math.abs(b[0]) + b[3] / 2); y1 = Math.max(y1, b[1] + b[4]); });
@@ -285,8 +285,8 @@
       var T = stage.T, B = QB.builder(T); B.add(QB.softBox(T, b[3] * U - .02, b[4] * U - .02, b[5] * U - .02, .05), WOOD[b[6]], 0, 0, 0);
       var m = B.mesh(see ? { transparent: true, opacity: .4, depthWrite: false } : { roughness: .55 }); m.position.set(b[0] * U, (b[1] + b[4] / 2) * U, b[2] * U); if (!see) m.castShadow = m.receiveShadow = true; grp.add(m); return m;
     }
-    function drop(m) { grp.remove(m); m.geometry.dispose(); m.material.dispose(); }
-    function setGhost() { if (ghost) { drop(ghost); ghost = null; } if (n < data.steps.length && !done) ghost = mesh(data.steps[n], true); }
+    function drop(m) { grp.remove(m); m.children.forEach(function (c) { c.geometry.dispose(); c.material.dispose(); }); m.geometry.dispose(); m.material.dispose(); }
+    function setGhost() { if (ghost) { drop(ghost); ghost = null; } if (n < data.steps.length && !done) { var b = data.steps[n]; ghost = mesh(b, true); ghost.add(new stage.T.LineSegments(new stage.T.EdgesGeometry(new stage.T.BoxGeometry(b[3] * U, b[4] * U, b[5] * U)), new stage.T.LineBasicMaterial({ color: '#3b2a5a' }))); } }
     function to(k) {
       k = Math.max(0, Math.min(data.steps.length, k)); if (!stage) { want = k; return; }
       while (n > k) { drop(blocks.pop()); n--; done = false; }
@@ -319,7 +319,7 @@
       me = stage.add(Object.assign({}, data.cube, { id: 'me', x: 0, z: 0, orient: QB.START, grown: true, scale: .8 })); me.home = { x: x1 * U + .3, z: .3 }; me.root.position.x = me.home.x; me.root.position.z = me.home.z;
       stage.onPick = function (a) { if (a && !a.busy) { QB.act(stage, a, 'laugh'); } };
       stage.touchGround = function () { call(o.onTap); };   // a tap anywhere puts the next block down
-      stage.onFrame = function (dt) { over = !over; if (ghost) ghost.material.opacity = .32 + Math.sin(stage.time * 3.4) * .14; yaw += ((spin ? Math.sin(stage.time * .8) * .75 : 0) - yaw) * Math.min(1, dt * 3); grp.rotation.y = yaw; stage.dim(QB.drowsy || 0); };
+      stage.onFrame = function (dt) { over = !over; if (ghost) ghost.material.opacity = .5 + Math.sin(stage.time * 3.4) * .2; yaw += ((spin ? Math.sin(stage.time * .8) * .75 : 0) - yaw) * Math.min(1, dt * 3); grp.rotation.y = yaw; stage.dim(QB.drowsy || 0); };
       to(want);
     }).catch(failed(host, 'The 3D blocks didn\'t load. The picture above shows the finished build.'));
     return ctl;

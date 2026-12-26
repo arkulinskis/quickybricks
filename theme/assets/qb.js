@@ -269,7 +269,7 @@
     sync: function () {
       var M = window.ArkMusic;
       if (!M) return;
-      if (QB.music.live > 0 && !QB.muted() && !QB.paused && navigator.onLine !== false) M.play(QB.MUSIC, { volume: 0.32, shuffle: true });
+      if (QB.music.live > 0 && !QB.muted() && !QB.paused && !QB.offline && navigator.onLine !== false) M.play(QB.MUSIC, { volume: 0.32, shuffle: true });
       else M.stop(QB.paused ? 2.5 : null);   // bedtime: a slow fade
     },
     add: function () { QB.music.live++; QB.music.sync(); },

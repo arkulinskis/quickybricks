@@ -58,11 +58,11 @@ def build(key):
 
 
 def needs(b):
-    """The blocks to find first, biggest first. Colours don't matter for building, so they are not counted apart."""
+    """The blocks to find first, biggest first. Colours don't matter for building: all are shown in plain wood."""
     out = {}
     for s in b["steps"]:
         kind = "plank" if s[3] == 4 else "long" if s[3] == 2 or s[4] == 2 else "square"
         out[kind] = out.get(kind, 0) + 1
-    shapes = {"plank": (4, 0.5, "wood"), "long": (2, 1, "blue"), "square": (1, 1, "yellow")}
+    shapes = {"plank": (4, 0.6, "wood"), "long": (2, 1, "wood"), "square": (1, 1, "wood")}
     return [{"kind": k, "w": shapes[k][0], "h": shapes[k][1], "color": shapes[k][2], "n": out[k]}
             for k in ("plank", "long", "square") if k in out]

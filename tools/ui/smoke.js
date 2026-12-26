@@ -1,6 +1,6 @@
 /* Smoke test (tools/ui_test.py runs it at 1280 px and at 390 px): every page address opens without errors, is not
-   empty and doesn't scroll sideways, signed out (incl. a playground roll and the doodle dialog), then as a new member
-   (the landing cube is adopted into the Cubby, so the 3D pages have a cube: Cubby, Maker, cube card, World with the
+   empty and doesn't scroll sideways, signed out (a roll, the Maker, a story, words, blocks, the album, the grown-up gate), then as a new member
+   (the guest's two cubes move into the Cubby, so the 3D pages have a cube: Cubby, Maker, cube card, World with the
    send-out dialog), then as admin (every Admin tab). Python/JS errors are also caught by ui_test.py from the browser
    log. Resolves to {ok, log}. */
 (async function () {
@@ -82,31 +82,62 @@
     await sleep(600);
   }
   try {
-    // ---- signed out: the playground
-    localStorage.removeItem('quickybricks.draft');
+    // ---- signed out: rolling, the Maker, a story, words, blocks, the album, the grown-up gate
+    ['draft', 'shelf', 'making', 'books', 'built', 'cubes', 'timer'].forEach((k) => localStorage.removeItem('quickybricks.' + k));
+    const kept = (k) => JSON.parse(localStorage.getItem('quickybricks.' + k) || 'null');
+    const tiles = (root) => qq((root || '.ui-main') + ' button.qbn-tile').filter((t) => t.offsetParent !== null);
     await open('#landing', /Roll a cube/);
     await stage('#landing');
-    button(/🎲/, '.lp-namebar').click();                     // a new name: the draft is saved for after sign-up
-    await sleep(300);
-    const next = button(/›/, '.lp-picker'); if (next) next.click();
-    await sleep(300);
-    if (!localStorage.getItem('quickybricks.draft')) bad.push('#landing: the playground cube was not kept');
-    const dpad = q('.qb-dpad button[data-dir="E"]'); if (dpad) dpad.click();
-    try { await until(() => /✨/.test((q('.lp-keep') || {}).innerText || ''), 'the roll to finish', 20000); }
-    catch (e) { bad.push('#landing: rolling the playground cube did nothing'); }
-    button(/Doodle/, '.lp-pickers').click();
-    await until(() => q('.qb-pad-canvas'), 'the doodle dialog');
-    await sleep(500);
-    button(/Done/, '.qb-dialog').click();
-    await sleep(800);
-    log.push('ok   playground: rolled, renamed, doodle dialog');
+    await until(() => window.QB.lastStage && Object.keys(window.QB.lastStage.actors).length, 'the cube', 25000);
+    button(/Roll/, '.anvil-role-qbn-roll').click();
+    try { await until(() => (kept('draft') || {}).rolls > 0, 'the roll to finish', 20000); log.push('ok   #landing: rolled'); }
+    catch (e) { bad.push('#landing: rolling the cube did nothing'); }
+    const small = qq('.qbn-play a, .qbn-play button, .qbn-tiles a').filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.width < 60 || r.height < 60); });
+    if (small.length) bad.push('#landing: ' + small.length + ' play targets under 60 px');
+    // the gate: a child's tap on a way out changes nothing until a grown-up holds the button
+    q('.ui-footer a[href="/about"]').click();
+    await until(() => q('.qbn-gate .qb-hold'), 'the grown-up gate');
+    await sleep(700);
+    if (location.pathname !== '/') bad.push('gate: the link left the game');
+    button(/Back to the cubes/, '.qbn-gate').click();
+    await until(() => !modalOpen(), 'the gate closing');
+    log.push('ok   gate: a link out asks for a grown-up');
+    await open('#make', /A new cube/);
+    if (qq('.mk-opt').length !== 20) bad.push('#make: ' + qq('.mk-opt').length + ' face options (want 20)');
+    qq('.mk-opt')[3].click(); await sleep(400);
+    if (!kept('making')) bad.push('#make: a stray tap would lose the new cube');
+    button(/Hatch my cube/).click();
+    await until(() => location.hash === '#landing' && window.UI_READY, 'back on the front page');
+    if ((kept('shelf') || []).length !== 2) bad.push('#make: the shelf has ' + (kept('shelf') || []).length + ' cubes (want 2)');
+    await open('#story', /Who is in the story/);
+    for (let n = 0; n < 3; n++) { tiles()[n].click(); await sleep(900); }
+    await until(() => q('.qbn-show') && q('.qbn-show').offsetParent && q('.qbn-stage canvas'), 'the story stage', 25000);
+    for (let n = 0; n < 3; n++) { await sleep(900); q('.anvil-role-qbn-go button').click(); }
+    try { await until(() => (kept('books') || []).length === 1, 'the story on the bookshelf', 30000); log.push('ok   #story: three taps, four parts, on the bookshelf'); }
+    catch (e) { bad.push('#story: the finished story was not kept'); }
+    await open('#words', /sarkans/);
+    await stage('#words');
+    button(/Find it/).click(); await sleep(1500);
+    if (!/Where is it/.test(q('.ui-main').innerText)) bad.push('#words: Find it did not ask');
+    await open('#bricks', /your own blocks/);
+    tiles()[1].click(); await sleep(2500);
+    for (let n = 0; n < 3; n++) { q('.anvil-role-qbn-go button').click(); await sleep(500); }
+    button(/We built it/).click(); await sleep(700);
+    if (!(kept('built') || []).length) bad.push('#bricks: a finished build got no star');
+    await open('#album', /My cubes/);
+    if (tiles().length !== 2) bad.push('#album: ' + tiles().length + ' cubes (want 2)');
+    await open('#grownups', /For grown-ups/);
+    const hold = q('.qbn-lock .qb-hold');
+    hold.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 }));
+    await until(() => /What is stored/.test(q('.ui-main').innerText), 'the grown-up corner after the hold', 8000);
+    log.push('ok   #grownups: opens after three seconds');
     await open('#auth', /Sign in/);
     await open('#auth/signup', /Create account/);
 
     // ---- a new member: the landing cube moves into the Cubby
     const ok = await signUp('Smoke Tester', 'smoke' + Date.now() + '@example.com', 'Qb-' + Math.random().toString(36).slice(2) + '-Kq7');
     if (!ok) throw new Error('sign-up failed');
-    await open('#cubby', /Cubby/, () => location.hash === '#cubby' && qq('.cb-cube[data-key]').length > 0);
+    await open('#cubby', /Cubby/, () => location.hash === '#cubby' && qq('.cb-cube[data-key]').length === 2);   // the front-page cube and the shelf moved in
     await stage('#cubby');
     const id = (q('.cb-cube[data-key]') || { getAttribute: () => '' }).getAttribute('data-key');
     if (!id) bad.push('#cubby: the landing cube was not adopted');
@@ -136,6 +167,7 @@
     await open('#champs', /Cubedex/);
     if (!qq('.ch-dex canvas').length) bad.push('#champs: Cubedex has no painted face');
     await open('#profile', /Your name/);
+    await open('#album', /cube family/);
     await open('#landing', /Open my Cubby/);
     await signOut();
 

@@ -24,6 +24,7 @@ def off():
 
 def set_off(value):
     _o["off"] = bool(value)
+    qb.QB.offline = bool(value)  # the streamed music stays silent
     body = window.document.body
     if body is not None:
         body.classList.toggle("qbn-off", bool(value))

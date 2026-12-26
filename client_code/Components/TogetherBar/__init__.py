@@ -23,7 +23,7 @@ class TogetherBar(TogetherBarTemplate):
     def _paint(self):
         on, read = moves.together(), moves.readaloud()
         self.together_button.text = "👨‍👧 Play together" + (" ✓" if on else "")
-        self.read_button.text = "🗣️ Read to me" + (" ✓" if read else "")
+        self.read_button.text = "📖 Read to me" + (" ✓" if read else "")
         state.set_control_attr(self.together_button, "aria-pressed", "true" if on else "false")
         state.set_control_attr(self.read_button, "aria-pressed", "true" if read else "false")
         self.together_button.tooltip = "Every roll shows a Silly Move for the little one and the grown-up, taking turns"
