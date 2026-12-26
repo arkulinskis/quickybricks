@@ -33,7 +33,7 @@ class MoveCard(MoveCardTemplate):
             moves.flip()  # the last card wasn't finished: the next player gets this one
         card = moves.pick(res)
         n = self.dom_nodes
-        n["em"].textContent = card["emoji"]
+        n["em"].textContent = card["pic"]
         n["label"].textContent = card["label"]
         n["text"].textContent = card["text"]
         n["turn"].textContent = moves.badge() + "'s turn"
@@ -45,6 +45,7 @@ class MoveCard(MoveCardTemplate):
         self.done_button.enabled = True
         self._open = True
         moves.say_if(card["speech"])
+        window.setTimeout(lambda: qb.QBP.demo(card["acts"]) if self._open else None, 1900)  # the cube shows the move
         self._restart(HIDE_MS + (4000 if moves.readaloud() else 0))
 
     def _restart(self, ms):

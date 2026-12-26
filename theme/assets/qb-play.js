@@ -133,17 +133,10 @@
      The browser's own speech voice (speechSynthesis): a voice that runs on this device when there is one, English,
      a little slower than normal. Emoji are dropped before speaking. QBP.canSay() is false where there is no speech
      (the toggle hides); QBP.sayIf speaks only while Read to me is on; QBP.hush stops (router.show calls it). */
-  var VOICE = null, EMOJI = /[\u{1F000}-\u{1FAFF}\u{2190}-\u{21FF}\u{2300}-\u{23FF}\u{2460}-\u{27BF}\u{2900}-\u{2BFF}\u{FE00}-\u{FE0F}\u{200D}\u{20E3}]/gu;
-  QBP.canSay = function () { return typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance === 'function'; };
+  var EMOJI = /[\u{1F000}-\u{1FAFF}\u{2190}-\u{21FF}\u{2300}-\u{23FF}\u{2460}-\u{27BF}\u{2900}-\u{2BFF}\u{FE00}-\u{FE0F}\u{200D}\u{20E3}]/gu;
+  QBP.canSay = function () { return typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance === 'function' && !!QBP.voiceFor('en'); };   // only a voice stored on this device (qb-more.js)
   QBP.readAloud = function () { return QBP.canSay() && !!UI.store.get('readaloud', false); };
-  function pickVoice() {
-    var list = [];
-    try { list = window.speechSynthesis.getVoices() || []; } catch (e) { return null; }
-    if (VOICE && list.indexOf(VOICE) >= 0) return VOICE;
-    var mine = list.filter(function (v) { return v.localService && /^en([-_]|$)/i.test(v.lang || ''); });
-    VOICE = mine.filter(function (v) { return /^en[-_]US/i.test(v.lang); })[0] || mine.filter(function (v) { return /^en[-_]GB/i.test(v.lang); })[0] || mine[0] || null;
-    return VOICE;
-  }
+  function pickVoice() { return QBP.voiceFor('en'); }
   QBP.say = function (text) {
     if (!QBP.canSay()) return false;
     var clean = String(text == null ? '' : text).replace(EMOJI, ' ').replace(/\s+/g, ' ').trim();
@@ -152,7 +145,8 @@
     function go() {
       try {
         var u = new window.SpeechSynthesisUtterance(clean), v = pickVoice();
-        u.lang = v ? v.lang : 'en-US'; if (v) u.voice = v;
+        if (!v) return;
+        u.lang = v.lang; u.voice = v;
         u.rate = .95; u.pitch = 1.08;
         syn.speak(u);
       } catch (e) { /* no voice: stay quiet */ }
@@ -169,7 +163,6 @@
   function two(n) { return (n < 10 ? '0' : '') + n; }
   QBP.today = function () { var d = new Date(); return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); };
   QBP.clock = function (ms) { try { return new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } };
-  if (QBP.canSay()) { try { window.speechSynthesis.addEventListener('voiceschanged', function () { VOICE = null; }); } catch (e) { /* old browser */ } }
 
   /* ------------------------------------------------------------------ Paper Cube: print, cut, fold, roll
      The cube as a fold-up net on one A4 sheet (1654 x 2339 px = 200 dpi). Everything sits inside the top 2150 px and
@@ -312,6 +305,7 @@
     return {
       ready: ready,
       setData: function (fields) { Object.assign(d, fields); if (actor) actor.setData(fields); },
+      roll: function () { if (!actor || !go) return; var ok = Object.keys(QB.DIRS).filter(function (k) { var v = QB.DIRS[k]; return stage.free(actor.d.x + v[0], actor.d.z + v[1], actor); }); go(QB.pick(ok.length ? ok : ['N'])); },   // the one big button
       play: function (ev) { if (actor && !actor.busy && !actor.rolling) actor.play(ev, null); },
       express: function (ev, ms) { if (actor) actor.express(ev, ms || 400); },
       destroy: function () { alive = false; if (offKeys) offKeys(); if (stage) stage.destroy(); }

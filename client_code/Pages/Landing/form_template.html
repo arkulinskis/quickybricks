@@ -1,189 +1,41 @@
 <anvil-form layout="QuickyBricks.Layouts.Shell">
   <anvil-block slot="content">
-    <div class="page-landing">
-      <section class="lp-hero">
-        <span class="lp-floaty" aria-hidden="true" style="background:#ff5fa2;left:7%;top:120px;--r:-8deg;animation-delay:0s"></span>
-        <span class="lp-floaty" aria-hidden="true" style="background:#34d6c4;left:88%;top:70px;--r:10deg;animation-delay:-1s"></span>
-        <span class="lp-floaty" aria-hidden="true" style="background:#ffd23f;left:82%;top:300px;--r:-12deg;animation-delay:-2s"></span>
-        <span class="lp-floaty" aria-hidden="true" style="background:#a07bff;left:4%;top:330px;--r:6deg;animation-delay:-3s"></span>
-        <div class="ui-wrap">
-          <div class="lp-title">
-            <h1>Roll a cube. <em>Hatch</em> <span>a family!</span></h1>
-            <p class="lp-lead">QuickyBricks are squishy little cubes with doodled faces. Roll them over and something silly happens. Hold hands with other cubes and, POP, a cube baby!</p>
-            <div class="lp-cta" anvil:name="guest_cta">
-              <a class="ui-btn primary lg" href="#auth/signup">Start my cube family! 🎉</a>
-              <a class="ui-btn lg" href="#auth">I have an account</a>
-            </div>
-            <div class="lp-cta" anvil:name="member_cta">
-              <a class="ui-btn primary lg" href="#cubby">Open my Cubby 🏠</a>
-            </div>
-            <div class="lp-proof">
-              <span class="ui-badge">✨ Free</span><span class="ui-badge">📱 Phones + tablets</span><span class="ui-badge">🙊 Super-short chat</span><span class="ui-badge">🚫 No ads</span><span class="ui-badge">🙅 Nothing to buy</span>
-            </div>
-            <div class="lp-pulse" anvil:name="pulse">
-              <span>🧊 <anvil-component type="Label" name="pulse_cubes" prop:role='["pulse-num"]'></anvil-component> cubes so far</span>
-              <span>🍼 <anvil-component type="Label" name="pulse_babies" prop:role='["pulse-num"]'></anvil-component> born today</span>
-              <span>🏝️ <anvil-component type="Label" name="pulse_world" prop:role='["pulse-num"]'></anvil-component> playing in the World</span>
-            </div>
-          </div>
-
-          <div class="lp-play">
-            <div class="qb-stagebox lp-stagebox">
-              <div class="qb-stagebox-in">
-                <anvil-component type="QuickyBricks.Components.Stage" name="stage" prop:look="lp-stage"></anvil-component>
-                <anvil-component type="QuickyBricks.Components.MoveCard" name="move_card"></anvil-component>
-              </div>
-              <anvil-component type="QuickyBricks.Components.TogetherBar" name="together_bar"></anvil-component>
-            </div>
-            <div class="lp-under">
-              <div anvil:dom-node="pad"></div>
-              <div class="lp-tune">
-                <anvil-component type="RepeatingPanel" name="color_panel" prop:item_template="QuickyBricks.Items.Swatch" prop:role='["lp-swatches"]'></anvil-component>
-                <div class="lp-pickers">
-                  <span class="lp-picker">
-                    <anvil-component type="Button" name="eyes_prev" prop:text="‹" prop:role='["picker-step"]' prop:tooltip="Previous eyes"></anvil-component>
-                    <anvil-component type="Label" name="eyes_label" prop:role='["picker-label"]'></anvil-component>
-                    <anvil-component type="Button" name="eyes_next" prop:text="›" prop:role='["picker-step"]' prop:tooltip="Next eyes"></anvil-component>
-                  </span>
-                  <span class="lp-picker">
-                    <anvil-component type="Button" name="mouth_prev" prop:text="‹" prop:role='["picker-step"]' prop:tooltip="Previous mouth"></anvil-component>
-                    <anvil-component type="Label" name="mouth_label" prop:role='["picker-label"]'></anvil-component>
-                    <anvil-component type="Button" name="mouth_next" prop:text="›" prop:role='["picker-step"]' prop:tooltip="Next mouth"></anvil-component>
-                  </span>
-                  <anvil-component type="Button" name="doodle_button" prop:text="✏️ Doodle" prop:role='["btn", "btn-sm", "btn-lemon"]'></anvil-component>
-                </div>
-                <div class="lp-namebar">
-                  <anvil-component type="TextBox" name="name_box" prop:role='["lp-name"]'></anvil-component>
-                  <anvil-component type="Button" name="dice_button" prop:text="🎲" prop:role='["btn", "btn-sm"]' prop:tooltip="Random name"></anvil-component>
-                </div>
-              </div>
-            </div>
-            <anvil-component type="RepeatingPanel" name="legend_panel" prop:item_template="QuickyBricks.Items.LegendChip" prop:role='["lp-legend"]'></anvil-component>
-            <div class="lp-keep">
-              <anvil-component type="Label" name="earn_label" prop:text="Tap me, swipe me, or use the arrows!" prop:role='["lp-earn"]'></anvil-component>
-              <a class="ui-btn sm primary" href="#auth/signup" anvil:name="keep_link">Keep this cube 💾</a>
-              <a class="ui-btn sm primary" href="#make" anvil:name="make_link">Make it for real</a>
-              <anvil-component type="Button" name="paper_button" prop:text="🖨️ Paper cube" prop:role='["btn", "btn-sm", "btn-lemon"]' prop:tooltip="Print it, cut it, fold it, roll it at the table"></anvil-component>
-            </div>
-          </div>
+    <div class="page-landing ui-wrap qbn-page qbn-home">
+      <h1>Roll a cube. <span>Hatch a family!</span></h1>
+      <div class="qb-stagebox qbn-homebox">
+        <div class="qb-stagebox-in">
+          <anvil-component type="QuickyBricks.Components.Stage" name="stage" prop:look="qbn-stage qbn-hero"></anvil-component>
+          <anvil-component type="QuickyBricks.Components.MoveCard" name="move_card"></anvil-component>
+          <anvil-component type="Label" name="name" prop:role='["qbn-nameplate"]'></anvil-component>
         </div>
-      </section>
-
-      <section class="lp-section" id="sides">
-        <div class="ui-wrap">
-          <div class="lp-head"><h2>Six sides, six silly surprises</h2><p>Every cube has a face and five picture sides. Whatever lands on top when it rolls... happens!</p></div>
-          <anvil-component type="RepeatingPanel" name="sides_panel" prop:item_template="QuickyBricks.Items.SideCard" prop:role='["lp-sides"]'></anvil-component>
+        <div class="qbn-play">
+          <a class="qbn-side" href="#album" aria-label="My cubes"><anvil-component type="QuickyBricks.Components.Thumb" name="mine_thumb" prop:size="56"></anvil-component></a>
+          <anvil-component type="Button" name="roll_button" prop:text="🎲 Roll!" prop:role='["btn", "btn-primary", "qbn-roll"]'></anvil-component>
+          <a class="qbn-side" href="#make" anvil:name="dress_link" aria-label="Change this cube">🎨</a>
         </div>
-      </section>
+      </div>
+      <a class="ui-btn lg lemon qbn-homelink" href="#cubby" anvil:name="home_link">🏠 Open my Cubby</a>
+      <anvil-component type="QuickyBricks.Components.PlayTiles" name="tiles"></anvil-component>
 
-      <section class="lp-section">
-        <div class="ui-wrap">
-          <div class="lp-head"><h2>How to grow a cube family</h2><p>The goal: as many cubes as you can squeeze into your Cubby.</p></div>
-          <div class="lp-steps">
-            <div class="ui-card lp-step"><h3>Make a cube</h3><p>Pick a colour, 1 of 10 eyes, 1 of 10 mouths, doodle on its face and give it a name. You can make 10.</p></div>
-            <div class="ui-card lp-step"><h3>Roll it!</h3><p>Every roll does something silly and earns sparkles ✨ and love 💖.</p></div>
-            <div class="ui-card lp-step"><h3>Hold hands</h3><p>In the World, a cube with a full heart holds hands with another player's cube. Both players get a baby!</p></div>
-            <div class="ui-card lp-step"><h3>Watch them grow</h3><p>Roll a baby 10 times and it grows up, ready to make babies of its own. Grandcubes!</p></div>
-          </div>
-          <div class="lp-recipe" role="img" aria-label="A pink cube and a blue cube make a purple baby">
-            <figure><anvil-component type="QuickyBricks.Components.Thumb" name="mom_thumb" prop:size="92"></anvil-component>Sprinkle</figure>
-            <span class="op" aria-hidden="true">+</span>
-            <figure><anvil-component type="QuickyBricks.Components.Thumb" name="dad_thumb" prop:size="92"></anvil-component>Blueberry</figure>
-            <span class="op" aria-hidden="true">=</span>
-            <figure><anvil-component type="QuickyBricks.Components.Thumb" name="kid_thumb" prop:size="110"></anvil-component>Sprinberry!</figure>
-          </div>
-          <p class="lp-recipe-note">Heart eyes from one parent, a kitty mouth from the other, and pink + blue = purple.</p>
+      <details class="qbn-parents-read">
+        <summary>For grown-ups: what is this?</summary>
+        <div>
+          <p>QuickyBricks are squishy cubes for children of about 3 to 6 and the person beside them. Roll one over and whatever side lands on top happens: a bounce, a toot, a hug, a cupcake, a sunny smile or a dizzy dance.</p>
+          <p class="qbn-promise">Without an account, your child's cubes, names and stories never leave this device; there are no ads, nothing to buy and no tracking.</p>
+          <ul>
+            <li><b>Story</b>: three taps, and your child's own cube plays a tiny story. 36 of them, all gentle.</li>
+            <li><b>Blocks</b>: ten things to build with the blocks you have at home, one block at a time.</li>
+            <li><b>Words</b>: colours, sizes and feelings in English, French and Latvian.</li>
+            <li><b>Stopping</b>: set a bedtime, and the cubes slowly fall asleep by themselves.</li>
+            <li><b>On a plane</b>: after the first visit it all works without a connection.</li>
+          </ul>
+          <h2>Questions</h2>
+          <h3>Is it free?</h3><p>Yes, all of it. The shop in the game only takes sparkles, which come from rolling.</p>
+          <h3>What is an account for?</h3><p>For the World, an island where cubes hold hands and baby cubes are born. A grown-up (16 or older) makes it. The cubes from this page move in too.</p>
+          <h3>Can strangers talk to my child?</h3><p>Not here, and not in the stories, blocks or words. In the World, players can only send three letters or a picture, once every 30 seconds.</p>
+          <p>Bedtime, sound, voices, videos and the account are in the <a href="#grownups">grown-up corner</a>.</p>
         </div>
-      </section>
-
-      <section class="lp-section">
-        <div class="ui-wrap">
-          <div class="lp-head"><h2>So much to do</h2></div>
-          <div class="lp-features">
-            <div class="lp-feature"><span class="em" aria-hidden="true">🏝️</span><h3>The World</h3><p>A candy island where everyone's cubes roll around: lollipop trees, a jelly pond, a giant donut.</p></div>
-            <div class="lp-feature"><span class="em" aria-hidden="true">💬</span><h3>3-letter chat</h3><p>Say HI!, LOL or 💖 with a speech bubble over your cube. One message every 30 seconds.</p></div>
-            <div class="lp-feature"><span class="em" aria-hidden="true">🎩</span><h3>Sparkle Shop</h3><p>Crowns, propeller caps, cat ears and a halo. Plus toys for your Cubby.</p></div>
-            <div class="lp-feature"><span class="em" aria-hidden="true">🎁</span><h3>Daily gift</h3><p>Come back every day for a present. The longer your streak, the bigger the gift.</p></div>
-            <div class="lp-feature"><span class="em" aria-hidden="true">📖</span><h3>Cubedex</h3><p>10 eyes × 10 mouths = 100 faces to collect. Can you find them all?</p></div>
-            <div class="lp-feature"><span class="em" aria-hidden="true">🌳</span><h3>Family trees</h3><p>See every cube's parents, grandparents and babies. Who has the biggest family?</p></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="lp-section">
-        <div class="ui-wrap">
-          <div class="lp-head"><h2>Questions</h2></div>
-          <div class="lp-faq">
-            <details><summary>Is it free?</summary><p>Yes! Making cubes, rolling, the World and holding hands are all free. The shop only takes sparkles, which you earn by rolling.</p></details>
-            <details><summary>Who is it for?</summary><p>Silly people of all ages. A grown-up (16 or older) makes the account and little ones play along. You can try the cube on this page without an account.</p></details>
-            <details><summary>Why only 3 letters in the chat?</summary><p>So it stays friendly! You can say HI!, YAY or send a 💖, one message every 30 seconds, and messages vanish after a minute or two.</p></details>
-            <details><summary>How do I get more than 10 cubes?</summary><p>You can make 10 cubes by hand. After that, send cubes to the World and hold hands with other players' cubes: each time, a baby is born. Babies get one parent's eyes, one parent's mouth and a mixed-up colour.</p></details>
-            <details><summary>What if someone draws something rude?</summary><p>Tap their cube and press Report. A grown-up moderator can wipe the drawing, change the name or send the cube home.</p></details>
-            <details><summary>Can a grown-up play too?</summary><p>Yes! Turn on 👨‍👧 Play together under the cube. Every roll pops a Silly Move card (spring jumps, toot noises, hugs, a dizzy disco) for the little one and the grown-up, taking turns. 🗣️ Read to me reads the cards out loud for children who can't read yet.</p></details>
-            <details><summary>How do we stop without a fight?</summary><p>Set the ⏰ Play timer at the top. Two minutes before the end the cubes get sleepy. At zero your little one tucks them into bed and the game sleeps until a grown-up holds Wake up. Players with an account find a 💭 Dream gift the next morning: the only reward in QuickyBricks is for stopping.</p></details>
-            <details><summary>Can we play away from the screen?</summary><p>Press 🖨️ Paper cube: you get your cube as a fold-up paper cube on one A4 or Letter sheet, with the six Silly Moves printed on it. Cut, fold, glue, and roll it on the kitchen table.</p></details>
-            <details><summary>Does it work on my phone or tablet?</summary><p>Yes. Swipe on a cube or use the big arrow buttons. It runs in the browser, nothing to install.</p></details>
-          </div>
-        </div>
-      </section>
-
-      <section class="lp-section">
-        <div class="ui-wrap">
-          <div class="lp-band">
-            <div><h2>Ready to roll?</h2><p>Your first cube is waiting. It takes a minute.</p></div>
-            <a class="ui-btn lg lemon" href="#auth/signup" anvil:name="band_guest">Make my account</a>
-            <a class="ui-btn lg lemon" href="#cubby" anvil:name="band_member">Open my Cubby</a>
-          </div>
-        </div>
-      </section>
-
-      <section class="lp-section ytf ytp" id="watch" aria-labelledby="ytp-h">
-        <style>
-        .ytp .ytp-wrap { max-width: 1120px; margin-inline: auto; }
-        .ytp .ytp-head { text-align: center; max-width: 640px; margin: 0 auto clamp(20px, 3vw, 32px); }
-        .ytp .ytp-head h2 { margin: 0 0 8px; }
-        .ytp .ytp-head p { margin: 0; font-size: 1.05rem; opacity: .78; }
-        .ytp .ytp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 3vw, 32px); align-items: start; }
-        .ytp .ytp-item { margin: 0; min-width: 0; container-type: inline-size; }
-        .ytp .ytp-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 12px 2px 0; line-height: 1.35; }
-        .ytp .ytp-label { font-weight: 700; font-size: 1.02rem; }
-        .ytp .ytp-sub { opacity: .72; font-size: .9rem; }
-        .ytp .ytp-yt { margin-left: auto; white-space: nowrap; font-size: .86rem; font-weight: 600; color: inherit; opacity: .8; text-decoration: none; }
-        .ytp .ytp-yt:hover { opacity: 1; text-decoration: underline; }
-        .ytp .ytp-note { text-align: center; font-size: .8rem; opacity: .65; margin: 18px 0 0; }
-        @media (max-width: 720px) { .ytp .ytp-grid { grid-template-columns: minmax(0, 1fr); } }
-        @container (max-width: 340px) { .ytp .ytp-sub { display: none; } }
-        </style>
-        <div class="ui-wrap ytp-wrap">
-          <div class="ytp-head">
-            <h2 id="ytp-h">Promo &amp; How-to</h2>
-            <p>Understand the app in about a minute.</p>
-          </div>
-          <div class="ytp-grid">
-            <figure class="ytp-item">
-              <div class="ytf-frame" anvil:dom-node="yt_frame">
-                <button type="button" class="ytf-cover" anvil:dom-node="yt_cover" aria-label="Play the QuickyBricks video (1:11)">
-                  <img src="_/theme/yt-cover.jpg" alt="" loading="lazy" decoding="async" width="960" height="540">
-                  <span class="ytf-play" aria-hidden="true"><svg viewBox="0 0 68 48" width="68" height="48"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.3.3 34 .3 34 .3s-21.3 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6c5.2 1.4 26.5 1.4 26.5 1.4s21.3 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3z" fill="#FF0033"/><path d="M45 24 27 14v20z" fill="#fff"/></svg></span>
-                  <span class="ytf-len">1:11</span>
-                </button>
-              </div>
-              <figcaption class="ytp-meta"><span class="ytp-label">Promo</span><span class="ytp-sub">Quick tour</span><a class="ytp-yt" href="https://www.youtube.com/watch?v=7AX1pujnTy0" target="_blank" rel="noopener" aria-label="Watch the promo on YouTube">YouTube <span aria-hidden="true">&#8599;</span></a></figcaption>
-            </figure>
-            <figure class="ytp-item">
-              <div class="ytf-frame" anvil:dom-node="yt_frame_howto">
-                <button type="button" class="ytf-cover" anvil:dom-node="yt_cover_howto" aria-label="Play the QuickyBricks how-to video (2:59)">
-                  <img src="_/theme/yt-cover-howto.jpg" alt="" loading="lazy" decoding="async" width="960" height="540">
-                  <span class="ytf-play" aria-hidden="true"><svg viewBox="0 0 68 48" width="68" height="48"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.3.3 34 .3 34 .3s-21.3 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6c5.2 1.4 26.5 1.4 26.5 1.4s21.3 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3z" fill="#FF0033"/><path d="M45 24 27 14v20z" fill="#fff"/></svg></span>
-                  <span class="ytf-len">2:59</span>
-                </button>
-              </div>
-              <figcaption class="ytp-meta"><span class="ytp-label">How-to</span><span class="ytp-sub">Step by step</span><a class="ytp-yt" href="https://www.youtube.com/watch?v=_Ft-DY9tHAc" target="_blank" rel="noopener" aria-label="Watch the how-to on YouTube">YouTube <span aria-hidden="true">&#8599;</span></a></figcaption>
-            </figure>
-          </div>
-          <p class="ytp-note">The videos load from YouTube when you press play.</p>
-        </div>
-      </section>
+      </details>
     </div>
   </anvil-block>
 </anvil-form>

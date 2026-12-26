@@ -1,0 +1,29 @@
+<anvil-form layout="QuickyBricks.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap qbn-page">
+      <div anvil:name="list_part">
+        <div class="qbn-ask"><span class="qbn-ask-em" aria-hidden="true">🧱</span><anvil-component type="Label" name="head" prop:text="Build it with your own blocks" prop:role='["page-title"]'></anvil-component></div>
+        <anvil-component type="RepeatingPanel" name="builds_panel" prop:item_template="QuickyBricks.Items.BigTile" prop:role='["qbn-grid"]'></anvil-component>
+        <p class="qbn-small">For grown-ups: any big blocks work, wood or foam; colours don't matter. Please use blocks that are too big to swallow, and keep small parts away from children under three.</p>
+      </div>
+      <div class="qbn-show" anvil:name="build_part">
+        <div class="qbn-ask">
+          <anvil-component type="Button" name="close_button" prop:text="◀" prop:role='["qbn-round"]' prop:tooltip="All builds"></anvil-component>
+          <anvil-component type="Label" name="name" prop:role='["qbn-story-title"]'></anvil-component>
+          <anvil-component type="RepeatingPanel" name="needs_panel" prop:item_template="QuickyBricks.Items.BlockNeed" prop:role='["qbn-needs"]'></anvil-component>
+        </div>
+        <anvil-component type="QuickyBricks.Components.Stage" name="stage" prop:look="qbn-stage"></anvil-component>
+        <div class="qbn-tell">
+          <anvil-component type="Button" name="prev_button" prop:text="◀" prop:role='["qbn-round"]' prop:tooltip="One block back"></anvil-component>
+          <div class="qbn-tell-text"><span class="qbn-dots" role="img" anvil:dom-node="dots"></span><anvil-component type="Label" name="say" prop:role='["qbn-story-text"]'></anvil-component></div>
+          <anvil-component type="Button" name="turn_button" prop:text="🔄" prop:role='["qbn-round"]' prop:tooltip="Look around it"></anvil-component>
+          <anvil-component type="Button" name="next_button" prop:text="▶" prop:role='["qbn-round", "qbn-go"]' prop:tooltip="Next block"></anvil-component>
+        </div>
+        <div class="qbn-bar">
+          <anvil-component type="Button" name="built_button" prop:text="🎉 We built it!" prop:role='["btn", "btn-lg", "btn-primary"]'></anvil-component>
+          <div class="qbn-bar" anvil:name="after_row"><anvil-component type="Button" name="more_button" prop:text="🧱 Another one" prop:role='["btn", "btn-lg", "btn-lemon"]'></anvil-component></div>
+        </div>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

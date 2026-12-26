@@ -9,7 +9,8 @@
   2. node --check on the JavaScript engines in theme/assets.
   3. Asset hashes in anvil.yaml are current (tools/assets.py).
   4. Server tests (tools/testing/test_server.py, strict Anvil mock).
-  5. The design check (APP_MAKER/tools/design_check.py): printed as a note, never fails the run.
+  5. The stories, builds and words the client carries (tools/testing/test_client_data.py).
+  6. The design check (APP_MAKER/tools/design_check.py): printed as a note, never fails the run.
 The CLI: APP_MAKER/vendor/anvil-cli (found automatically), `anvil` on PATH, or ANVIL_CLI=<path>.
 """
 import os
@@ -86,6 +87,9 @@ def main():
         print("     (anvil.yaml was updated with new asset hashes: commit it)")
     r = run([sys.executable, str(ROOT / "tools" / "testing" / "test_server.py")], timeout=600)
     step("server tests: " + (r.stdout.strip().splitlines() or ["?"])[-1], r.returncode == 0 and "ALL OK" in r.stdout,
+         (r.stdout + r.stderr)[-3000:])
+    r = run([sys.executable, str(ROOT / "tools" / "testing" / "test_client_data.py")], timeout=300)
+    step("stories, builds, words: " + (r.stdout.strip().splitlines() or ["?"])[-1], r.returncode == 0 and "ALL OK" in r.stdout,
          (r.stdout + r.stderr)[-3000:])
     design = pathlib.Path(r"C:\Users\arkvi\Documents\CLAUDE\APP_MAKER\tools\design_check.py")
     if design.exists():  # the design kit's source scan (APP_MAKER/design/README.md): reported, never fails the run

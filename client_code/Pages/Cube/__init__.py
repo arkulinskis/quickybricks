@@ -33,9 +33,8 @@ class Cube(CubeTemplate):
         self._info()
         self._family()
         c = self.c
-        self.together_bar.visible = bool(c["mine"])
         if c["mine"]:
-            self.stage.mount("hero", c, {"where": "home", "keys": True, "smallPad": True, "dist": 0.85 if c["grown"] else 0.7,
+            self.stage.mount("hero", c, {"where": "home", "keys": True, "dist": 0.85 if c["grown"] else 0.7,
                                          "season": False, "onResult": self._rolled}, pad=self.dom_nodes["pad"])
         else:
             self.stage.mount("hero", c, {"canRoll": False, "dist": 0.85 if c["grown"] else 0.7, "season": False})

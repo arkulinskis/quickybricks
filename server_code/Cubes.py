@@ -178,6 +178,22 @@ def get_cubby(day=None):
 
 
 @anvil.server.callable(require_user=True)
+def get_album():
+    """The whole family for the album: my cubes with their parents' ids, and the parents that live with other players
+    without their owner, doodle or typed name (R.nickname)."""
+    me = player(C.require_user())
+    out, others = [], {}
+    for c in app_tables.cubes.search(tables.order_by("born", ascending=True), owner=me)[:R.MAX_CUBES]:
+        parents = [p for p in (c["parent_a"], c["parent_b"]) if p is not None]
+        out.append(dict(tiny(c), owner="", drawing=c["drawing"] or "", parents=[p.get_id() for p in parents]))
+        for p in parents:
+            if p["owner"] != me:
+                t = tiny(p)
+                others[t["id"]] = dict(t, owner="", name=R.nickname(t["id"]))
+    return {"cubes": out, "others": others}
+
+
+@anvil.server.callable(require_user=True)
 def mark_seen(ids):
     """The player has met these surprise babies (born when someone else's cube held hands with theirs)."""
     me = C.require_user()

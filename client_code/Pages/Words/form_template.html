@@ -1,0 +1,33 @@
+<anvil-form layout="QuickyBricks.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap qbn-page qbn-show">
+      <div class="qbn-ask">
+        <anvil-component type="Label" name="head" prop:text="New words" prop:role='["page-title"]'></anvil-component>
+        <div class="qbn-groups" role="group" aria-label="What kind of words">
+          <button type="button" class="qbn-round" anvil:dom-node="g_colors" aria-label="Colours">🎨</button>
+          <button type="button" class="qbn-round" anvil:dom-node="g_sizes" aria-label="Sizes">🐘</button>
+          <button type="button" class="qbn-round" anvil:dom-node="g_feelings" aria-label="Feelings">😊</button>
+        </div>
+      </div>
+      <anvil-component type="QuickyBricks.Components.Stage" name="stage" prop:look="qbn-stage"></anvil-component>
+      <div class="qbn-find" anvil:name="find_box" aria-live="polite">
+        <span class="qbn-pic" anvil:dom-node="pic" aria-hidden="true"></span>
+        <anvil-component type="Label" name="find_label" prop:role='["qbn-story-text"]'></anvil-component>
+        <span class="qbn-dots" aria-hidden="true" anvil:dom-node="score"></span>
+      </div>
+      <div class="qbn-words">
+        <button type="button" class="qbn-word" anvil:dom-node="row_en"><small>English</small><b lang="en" anvil:dom-node="w_en"></b><span anvil:dom-node="ico_en" aria-hidden="true"></span></button>
+        <button type="button" class="qbn-word" anvil:dom-node="row_fr"><small>Français</small><b lang="fr" anvil:dom-node="w_fr"></b><span anvil:dom-node="ico_fr" aria-hidden="true"></span></button>
+        <button type="button" class="qbn-word" anvil:dom-node="row_lv"><small>Latviešu</small><b lang="lv" anvil:dom-node="w_lv"></b><span anvil:dom-node="ico_lv" aria-hidden="true"></span></button>
+      </div>
+      <div class="qbn-bar">
+        <div class="qbn-bar" anvil:name="walk_row">
+          <anvil-component type="Button" name="prev_button" prop:text="◀" prop:role='["qbn-round"]' prop:tooltip="The word before"></anvil-component>
+          <anvil-component type="Button" name="next_button" prop:text="▶" prop:role='["qbn-round", "qbn-go"]' prop:tooltip="Next word"></anvil-component>
+        </div>
+        <anvil-component type="Button" name="find_button" prop:role='["btn", "btn-lg", "btn-lemon"]'></anvil-component>
+      </div>
+      <p class="qbn-small">🔊 this device can say it · 👄 the grown-up says it</p>
+    </div>
+  </anvil-block>
+</anvil-form>

@@ -1,0 +1,85 @@
+<anvil-form layout="QuickyBricks.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap qbn-page qbn-grown">
+      <div class="qbn-lock" anvil:name="lock_part">
+        <div class="qbn-gate-pic" aria-hidden="true">🧑‍🦰🔑</div>
+        <h1>For grown-ups</h1>
+        <p>Bedtime, sound, playing offline, what is stored and the account are in here.</p>
+        <anvil-component type="QuickyBricks.Components.GrownupHold" name="hold" prop:text="Hold for 3 seconds"></anvil-component>
+        <a class="ui-btn lg lemon" href="#landing">🧊 Back to the cubes</a>
+      </div>
+      <div anvil:name="open_part">
+        <div class="qbn-ask"><anvil-component type="Label" name="title" prop:text="The grown-up corner" prop:role='["page-title"]'></anvil-component></div>
+
+        <section>
+          <h2>🌙 Stopping without a fight</h2>
+          <div class="qbn-row"><anvil-component type="Label" name="timer_state" prop:role='["qbn-state"]'></anvil-component></div>
+          <div class="qbn-row">
+            <anvil-component type="Button" name="m10" prop:text="10 min" prop:role='["btn", "btn-lemon"]'></anvil-component>
+            <anvil-component type="Button" name="m15" prop:text="15 min" prop:role='["btn", "btn-lemon"]'></anvil-component>
+            <anvil-component type="Button" name="m20" prop:text="20 min" prop:role='["btn", "btn-lemon"]'></anvil-component>
+            <anvil-component type="Button" name="m30" prop:text="30 min" prop:role='["btn", "btn-lemon"]'></anvil-component>
+            <anvil-component type="Button" name="now_button" prop:text="Bedtime now" prop:role='["btn"]'></anvil-component>
+            <anvil-component type="Button" name="stop_button" prop:text="No bedtime" prop:role='["btn", "btn-ghost"]'></anvil-component>
+          </div>
+          <p>There is no countdown and no warning. In the last three minutes the cubes get slower, yawn and sit down, and the music goes quiet. They let a story finish. Then your child tucks them in, and the game sleeps for half an hour or until you wake it.</p>
+          <p>Afterwards, a story on paper: <a href="https://littleheroapp.com" target="_blank" rel="noopener">Little Hero</a> makes picture books with your child in the main part.</p>
+        </section>
+
+        <section>
+          <h2>👋 Playing together</h2>
+          <anvil-component type="QuickyBricks.Components.TogetherBar" name="together_bar"></anvil-component>
+          <p>With Play together on, every roll shows a silly move to do off the screen, and you take turns. Read to me only uses a voice stored on this device; without one the button is missing and nothing is sent anywhere.</p>
+          <div class="qbn-row">
+            <anvil-component type="Button" name="sound_button" prop:role='["btn"]'></anvil-component>
+            <anvil-component type="Button" name="paper_button" prop:text="🖨️ Paper cube to fold" prop:role='["btn"]'></anvil-component>
+          </div>
+          <p>The game works with the sound off: everything you hear can also be seen.</p>
+        </section>
+
+        <section>
+          <h2>✈️ Without a connection</h2>
+          <anvil-component type="Label" name="off_label" prop:role='["qbn-state"]'></anvil-component>
+          <div class="qbn-row"><anvil-component type="Button" name="off_button" prop:text="Keep the game on this device" prop:role='["btn", "btn-mint"]'></anvil-component></div>
+        </section>
+
+        <section>
+          <h2>🔒 What is stored</h2>
+          <p class="qbn-promise">Without an account, your child's cubes, names and stories never leave this device; there are no ads, nothing to buy and no tracking.</p>
+          <p>An account is for people of 16 and over. It keeps your email address, the name you choose, the cubes with their doodles, names and progress, and the short messages sent in the World, so that the family can meet other cubes there. Like any website, our server sees the connection itself, and gets a short technical report when something breaks. The music comes from our own music address.</p>
+          <div class="qbn-row">
+            <button type="button" class="ui-btn" data-lk-open="overview">Privacy &amp; Terms</button>
+            <anvil-component type="Button" name="erase_button" prop:text="Erase this device" prop:role='["btn", "btn-ghost"]'></anvil-component>
+          </div>
+          <anvil-component type="Label" name="erase_note" prop:role='["qbn-state"]'></anvil-component>
+        </section>
+
+        <section>
+          <h2>🏝️ Account</h2>
+          <div anvil:name="guest_part">
+            <p>Free, and only needed for the World, where cubes hold hands and baby cubes are born. The cubes on this device move in with you.</p>
+            <div class="qbn-row"><a class="ui-btn primary" href="#auth/signup">Make an account</a><a class="ui-btn" href="#auth">I have an account</a></div>
+          </div>
+          <div anvil:name="member_part">
+            <anvil-component type="Label" name="who_label" prop:role='["qbn-state"]'></anvil-component>
+            <div class="qbn-row"><a class="ui-btn" href="#profile">Profile</a><anvil-component type="Button" name="out_button" prop:text="Sign out" prop:role='["btn", "btn-ghost"]'></anvil-component></div>
+          </div>
+        </section>
+
+        <section id="watch">
+          <h2>🎬 See how it works</h2>
+          <div class="qbn-videos ytf">
+            <figure><div class="ytf-frame" anvil:dom-node="yt_promo_frame"><button type="button" class="ytf-cover" anvil:dom-node="yt_promo" aria-label="Play the QuickyBricks video"><img src="_/theme/yt-cover.jpg" alt="" loading="lazy"><span class="ytf-play" aria-hidden="true"><svg viewBox="0 0 68 48" width="68" height="48"><rect width="68" height="48" rx="13" fill="#e0307e"/><path d="M27 14l20 10-20 10z" fill="#fff"/></svg></span></button></div><figcaption>The game in one minute</figcaption></figure>
+            <figure><div class="ytf-frame" anvil:dom-node="yt_howto_frame"><button type="button" class="ytf-cover" anvil:dom-node="yt_howto" aria-label="Play the how-to video"><img src="_/theme/yt-cover-howto.jpg" alt="" loading="lazy"><span class="ytf-play" aria-hidden="true"><svg viewBox="0 0 68 48" width="68" height="48"><rect width="68" height="48" rx="13" fill="#e0307e"/><path d="M27 14l20 10-20 10z" fill="#fff"/></svg></span></button></div><figcaption>Step by step</figcaption></figure>
+          </div>
+          <p class="qbn-small">Plays from YouTube, and only after you press play. The videos show the game before its newest look.</p>
+        </section>
+
+        <section>
+          <h2>💬 Tell us</h2>
+          <div class="qbn-row"><anvil-component type="Button" name="feedback_button" prop:text="Submit feedback" prop:role='["btn"]'></anvil-component><a class="ui-btn ghost" href="/about">About</a></div>
+        </section>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

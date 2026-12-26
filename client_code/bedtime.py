@@ -1,16 +1,18 @@
-"""Tuck-in Time: the grown-up's play timer, the bedtime ritual and the sleep screen (every page, guests too).
+"""Tuck-in Time: a natural end to playing (every page, guests too). Set in the grown-up corner.
 
-    bedtime.start()          once, from Layouts/Shell's show: a 15 s clock (+ a tick when the tab comes back)
-    bedtime.attach(shell)    Shell.refresh: the header's ⏰ button and the sleep screen live in the Shell
-    bedtime.open_timer()     the ⏰ button: Dialogs/PlayTimer (10/15/20/30 min; change/stop behind Components/GrownupHold)
+    bedtime.start()          once, from Layouts/Shell's show: the clock (+ a tick when the tab comes back)
+    bedtime.attach(shell)    Shell.refresh: the header's little sun and the sleep screen live in the Shell
+    bedtime.set_minutes(n) / stop() / bedtime_now()    Pages/Grownups
     bedtime.wake()           the sleep screen's "Wake up" hold (or 30 minutes passing)
     bedtime.asleep()         True while the sleep screen is up (Pages/World pauses its polling)
 
-The timer lives in this browser only: storage key "timer" = {ends, min, warned, asleep_until} (ms since 1970).
-2 minutes before the end: a sleepy toast and a dusk tint (body.qb-sleepy). At 0: Dialogs/TuckIn (tap each cube to
-tuck it in; signed-in players' cubes come from Cubes.tuck_in, which also starts tomorrow's Dream gift), then the
-sleep screen covers the game (body.qb-asleep, 3D drawing and music paused) for 30 minutes or until a grown-up holds
-Wake up. Nothing here rewards playing longer: the only reward is for stopping.
+The timer lives in this browser only: storage key "timer" = {ends, min, asleep_until} (ms since 1970).
+No warning and no countdown: a "two more minutes" makes stopping harder for small children, an ending the game brings
+itself makes it easier (sources in new-dawn/notes/quickybricks.md). In the last DROWSY_MS the cubes themselves grow
+slower, yawn and sink (QB.drowsy 0..1, read by every 3D stage), the light and the music go down. At the end a story that
+has begun may finish; then all cubes fall asleep where they stand, and after a moment Dialogs/TuckIn lets the child tuck
+them in (members: Cubes.tuck_in starts tomorrow's Dream gift). The sleep screen covers the game (body.qb-asleep, 3D and
+music paused) for 30 minutes or until a grown-up holds Wake up. The only reward in the game is for stopping.
 """
 import anvil.js
 from anvil import alert
@@ -19,14 +21,16 @@ from anvil.js import window
 from . import moves, qb, state
 
 TICK_MS = 15000
-WARN_MS = 2 * 60 * 1000
+DROWSY_MS = 3 * 60 * 1000
+WAIT_MS = 90 * 1000       # a story may finish, at most this long
+SETTLE_MS = 9000          # the cubes sleep on the stage for a moment before the tuck-in
 SLEEP_MS = 30 * 60 * 1000
 CHOICES = (10, 15, 20, 30)
 GUEST_NOTE = "Sweet dreams! With an account, your cubes bring you a 💭 Dream gift the next morning."
 NOTES = {"new": "💭 Your cubes will dream tonight. Find a Dream gift in your Cubby tomorrow morning!",
          "today": "💭 Your cubes are already dreaming. Their Dream gift comes tomorrow morning!",
          "waiting": "💭 A Dream gift is still waiting in your Cubby from last time!"}
-_b: dict = {"shell": None, "started": False, "ritual": False, "sleeping": False}
+_b: dict = {"shell": None, "started": False, "ritual": False, "sleeping": False, "waited": 0, "settling": False}
 
 
 def _now():
@@ -54,30 +58,39 @@ def left_ms():
 
 # ---------------------------------------------------------------- the header button and the page tint
 def _paint(left):
+    """A little sun in the header that sinks: no minutes, so nobody counts down. Hidden when no bedtime is set."""
     shell = _b["shell"]
     if shell is None:
         return
     btn, txt = shell.dom_nodes["timer_btn"], shell.dom_nodes["timer_txt"]
+    btn.hidden = left is None
     if left is None:
-        txt.textContent = "Play timer"
-        btn.classList.remove("running", "sleepy")
-        btn.setAttribute("aria-label", "Play timer")
         return
-    mins = max(0, int(window.Math.ceil(left / 60000.0)))
-    txt.textContent = "%dm" % mins
-    btn.classList.add("running")
-    btn.classList.toggle("sleepy", left <= WARN_MS)
-    btn.setAttribute("aria-label", "Play timer: %d minute%s left" % (mins, "" if mins == 1 else "s"))
+    txt.textContent = "🌙" if left <= DROWSY_MS else "🌇" if left <= 2 * DROWSY_MS else "🌞"
+    btn.setAttribute("aria-label", "Bedtime is set (grown-ups can change it)")
 
 
 def _sleepy(on):
-    window.document.body.classList.toggle("qb-sleepy", bool(on))
+    body = window.document.body
+    if body is not None:
+        body.classList.toggle("qb-sleepy", bool(on))
+
+
+def _drowsy(z):
+    """How sleepy the cubes are, 0 to 1: the 3D stages, the light and the music all follow it."""
+    z = max(0.0, min(1.0, z))
+    if abs(float(qb.QB.drowsy or 0) - z) < 0.004:
+        return
+    qb.QB.drowsy = z
+    if getattr(window, "ArkMusic", None):
+        window.ArkMusic.duck(1 - 0.75 * z, 2)
 
 
 def _sleep_screen(on, left=0):
     shell = _b["shell"]
     body = window.document.body
-    body.classList.toggle("qb-asleep", bool(on))
+    if body is not None:
+        body.classList.toggle("qb-asleep", bool(on))
     for sel in (".ui-header-in", ".ui-main", ".ui-footer", ".ui-tabbar"):
         el = window.document.querySelector(sel)
         if el:
@@ -89,8 +102,7 @@ def _sleep_screen(on, left=0):
     if shell is not None:
         shell.sleep_screen.visible = bool(on)
         if on:
-            mins = max(1, int(window.Math.ceil(left / 60000.0)))
-            shell.sleep_text.text = "They wake up by themselves in %d minute%s. Sweet dreams!" % (mins, "" if mins == 1 else "s")
+            shell.sleep_text.text = "They wake up by themselves after a good nap. Sweet dreams!"
     if on and not _b["sleeping"]:
         _b["sleeping"] = True
         qb.QB.music.sync()
@@ -117,6 +129,7 @@ def tick():
         _sleep_screen(False)
     ends = t.get("ends")
     if not ends:
+        _drowsy(0)
         _paint(None)
         _sleepy(False)
         return
@@ -124,26 +137,51 @@ def tick():
     if left <= 0:
         if left < -SLEEP_MS:  # it ran out long ago (the tab was closed): the cubes have slept already
             _save(None)
+            _drowsy(0)
             _paint(None)
             _sleepy(False)
             return
-        _ritual()
+        _settle()
         return
     _paint(left)
-    if left <= WARN_MS:
-        _sleepy(True)
-        if not t.get("warned"):
-            t["warned"] = True
-            _save(t)
-            qb.sfx("tuck")
-            state.toast("🥱 The cubes are getting sleepy: 2 more minutes!")
-    else:
-        _sleepy(False)
-    if left < TICK_MS + 1000:
-        window.setTimeout(_tick_js, int(left) + 80)
+    _drowsy((DROWSY_MS - left) / DROWSY_MS * 0.92)
+    _sleepy(left <= DROWSY_MS / 3)
+    if left < DROWSY_MS and not _b["ritual"]:
+        _soon(min(3000, int(left) + 80))
 
 
 _tick_js = anvil.js.report_exceptions(tick)
+
+
+def _soon(ms):
+    """One extra tick at a time (tick() is also called by the 15 s clock, so timers must not pile up)."""
+    if _b.get("t") is not None:
+        window.clearTimeout(_b["t"])
+    _b["t"] = window.setTimeout(_tick_js, ms)
+
+
+def _busy():
+    """Is a story being told? The child hears the end of it first."""
+    from . import router
+    page = router.current()
+    return page is not None and hasattr(page, "playing") and page.playing()
+
+
+def _settle():
+    """Time is up: wait for the story, then every cube falls asleep where it stands, then the tuck-in."""
+    if _b["ritual"] or _b["settling"]:
+        return
+    if _busy() and _b["waited"] < WAIT_MS:
+        _b["waited"] += 1000
+        _drowsy(0.92)
+        _soon(1000)
+        return
+    _b["waited"] = 0
+    _b["settling"] = True
+    _drowsy(1)
+    _sleepy(True)
+    qb.sfx("night")
+    window.setTimeout(anvil.js.report_exceptions(_ritual), SETTLE_MS)
 
 
 def _on_visible(event=None):
@@ -171,19 +209,19 @@ def attach(shell):
         _paint(left if left is not None and left > 0 else None)
 
 
-# ---------------------------------------------------------------- setting it (Dialogs/PlayTimer)
+# ---------------------------------------------------------------- setting it (Pages/Grownups)
 def set_minutes(n):
     n = int(n) if int(n) in CHOICES else 15
-    _save({"ends": _now() + n * 60000, "min": n, "warned": False})
+    _save({"ends": _now() + n * 60000, "min": n})
+    _b["waited"] = 0
     _sleepy(False)
     tick()
-    state.toast("⏰ Timer on: %d minutes of play. The cubes will say when it's nearly bedtime." % n, "ok")
+    state.toast("🌙 Bedtime is set. The cubes will get sleepy by themselves.", "ok")
 
 
 def stop():
     _save(None)
     tick()
-    state.toast("⏰ Play timer off.")
 
 
 def bedtime_now():
@@ -191,23 +229,6 @@ def bedtime_now():
     t["ends"] = _now() - 1
     _save(t)
     window.setTimeout(_tick_js, 120)
-
-
-def open_timer():
-    from .Dialogs.PlayTimer import PlayTimer
-    left = left_ms()
-    running = left is not None and left > 0
-    info = {"running": running, "left_min": int(window.Math.ceil(left / 60000.0)) if running else 0,
-            "ends_at": str(qb.QBP.clock(float(timer().get("ends") or 0))) if running else "", "choices": list(CHOICES)}
-    r = alert(PlayTimer(info=info), buttons=[], role="app-dialog", dismissible=True)
-    if not isinstance(r, dict):
-        return
-    if r.get("set"):
-        set_minutes(r["set"])
-    elif r.get("stop"):
-        stop()
-    elif r.get("now"):
-        bedtime_now()
 
 
 # ---------------------------------------------------------------- bedtime
@@ -227,7 +248,8 @@ def _cubes_for_bed():
 
 
 def _ritual():
-    if _b["ritual"]:
+    _b["settling"] = False
+    if _b["ritual"] or not timer().get("ends"):  # a grown-up switched it off meanwhile
         return
     _b["ritual"] = True
     try:
@@ -243,9 +265,9 @@ def _ritual():
         t.pop("ends", None)
         t["asleep_until"] = _now() + SLEEP_MS
         _save(t)
-        tick()
     finally:
         _b["ritual"] = False
+    tick()
 
 
 def lights_out():
@@ -259,6 +281,7 @@ def wake():
     _save(None)
     _sleep_screen(False)
     qb.QB.paused = False
+    _drowsy(0)
     if getattr(window, "ArkMusic", None):
         window.ArkMusic.duck(1, 0.5)
     qb.QB.music.sync()

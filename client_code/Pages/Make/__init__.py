@@ -3,13 +3,15 @@ from anvil import *
 from anvil.js import window
 
 from ._anvil_designer import MakeTemplate
-from ... import qb, router, state
+from ... import qb, router, shelf, state
 
 
 class Make(MakeTemplate):
     """#make (new cube) and #make/<id> (fix up your own cube): the Maker. New: colour, eyes (10), mouth (10), doodle,
     name -> create_cube (max 10 hand-made). Existing: only the doodle and the name change (update_cube). A live 3D
-    preview (Components/Stage, QBP.hero with guest rolls) shows every choice right away."""
+    preview (Components/Stage, QBP.hero with guest rolls) shows every choice right away. Guests: the same page without the
+    server; #make/draft changes the cube on the front page, and the finished cube joins the shelf on this device. A new
+    cube that isn't finished yet waits in this browser ('making'), so a stray tap loses nothing."""
 
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
@@ -22,7 +24,10 @@ class Make(MakeTemplate):
         self.mouth_panel.add_event_handler("x-face", self._face)
         self.full_part.visible = False
         self.maker_part.visible = False
-        if self.cube_id:
+        self.guest = not state.me()
+        if self.guest:
+            self._draw_guest()
+        elif self.cube_id:
             r = anvil.server.call("get_cube", self.cube_id)
             if not r.get("ok"):
                 state.toast(r.get("error") or "That cube wandered off.", "error")
@@ -38,10 +43,42 @@ class Make(MakeTemplate):
             d = state.call("get_cubby")
             if not d:
                 return
-            self.cube = qb.loose({"name": qb.random_name(), "color": qb.pick(qb.colors())["hex"],
+            self.cube = self._new()
+            self._draw(d["me"])
+
+    def _new(self):
+        m = qb.store_get("making", None)
+        if isinstance(m, dict) and m.get("color"):
+            return qb.loose(m)
+        return qb.loose({"name": qb.random_name(), "color": qb.pick(qb.colors())["hex"],
                          "eyes": int(window.Math.floor(window.Math.random() * 10)),
                          "mouth": int(window.Math.floor(window.Math.random() * 10)), "drawing": ""})
-            self._draw(d["me"])
+
+    def _keep(self):
+        """Every choice is kept while a new cube is being made."""
+        if not self.cube_id and getattr(self, "cube", None):
+            c = self.cube
+            qb.store_set("making", {"name": self.name_box.text or c["name"], "color": c["color"], "eyes": c["eyes"],
+                                    "mouth": c["mouth"], "drawing": c.get("drawing") or ""})
+
+    def _draw_guest(self):
+        if self.cube_id:
+            self.cube = qb.loose(dict(shelf.draft()))
+            self.cube["drawing"] = self.cube.get("drawing") or ""
+        elif shelf.full():
+            window.setTimeout(lambda: router.go("album"), 0)
+            return
+        else:
+            self.cube = self._new()
+        self.maker_part.visible = True
+        self.title.text = "Dress up " + self.cube["name"] if self.cube_id else "A new cube"
+        self.lead.text = ""
+        self.name_box.text = self.cube["name"]
+        self.save_button.text = "Done! ✨" if self.cube_id else "Hatch my cube! 🐣"
+        state.set_attr(self.cancel_link, "href", "#landing")
+        self.pad.set_cube(self.cube)
+        self._options()
+        self.stage.mount("hero", dict(self.cube, id="preview", orient=str(qb.QB.START), grown=True), {"guest": True, "dist": 0.82})
 
     def _draw(self, me):
         editing = bool(self.cube_id)
@@ -65,7 +102,7 @@ class Make(MakeTemplate):
         self.stage.mount("hero", preview, {"guest": True, "dist": 0.82, "season": False})
 
     def _options(self):
-        if self.cube_id:
+        if self.cube_id and not self.guest:
             return
         c = self.cube
         self.color_panel.items = [dict(x, on=x["hex"] == c["color"]) for x in qb.colors()]
@@ -74,6 +111,7 @@ class Make(MakeTemplate):
         self.mouth_panel.items = [{"kind": "mouth", "i": i, "name": n, "base": base, "on": i == c["mouth"]} for i, n in enumerate(qb.mouths())]
 
     def _refresh(self, options=False):
+        self._keep()
         if self.stage.live():
             self.stage.ctl.setData(qb.js_value({k: self.cube.get(k) for k in ("color", "eyes", "mouth", "drawing")}))
         if options:
@@ -100,6 +138,8 @@ class Make(MakeTemplate):
     @handle("dice_button", "click")
     def dice_button_click(self, **event_args):
         self.name_box.text = qb.random_name()
+        qb.sfx("pop")
+        self._keep()
 
     @handle("save_button", "click")
     def save_button_click(self, **event_args):
@@ -108,6 +148,13 @@ class Make(MakeTemplate):
             state.toast("Give your cube a name (2 letters or more)!", "error")
             return
         drawing = self.pad.data_url()
+        if self.guest:
+            shelf.save_guest(dict(self.cube, name=name[:14], drawing=drawing), self.cube_id)
+            qb.store_set("making", None)
+            qb.confetti(60)
+            qb.sfx("baby")
+            router.go("landing")
+            return
         self.save_button.enabled = False
         try:
             if self.cube_id:
@@ -127,4 +174,5 @@ class Make(MakeTemplate):
         else:
             state.toast(r["cube"]["name"] + " hatched! 🐣", "ok")
             qb.store_set("sel", r["cube"]["id"])
+            qb.store_set("making", None)
             router.go("cubby")

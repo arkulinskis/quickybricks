@@ -9,7 +9,6 @@
           <anvil-component type="Label" name="handmade_badge" prop:role='["badge"]'></anvil-component>
           <anvil-component type="Button" name="gift_button" prop:text="🎁 Daily gift!" prop:role='["btn", "btn-sm", "btn-lemon", "wiggle"]'></anvil-component>
           <anvil-component type="Button" name="dream_button" prop:text="💭 Dream gift!" prop:role='["btn", "btn-sm", "btn-mint"]' prop:tooltip="Your cubes dreamt something after bedtime"></anvil-component>
-          <anvil-component type="Label" name="streak_badge" prop:role='["badge"]' prop:tooltip="Daily streak"></anvil-component>
         </div>
       </div>
 
@@ -26,7 +25,6 @@
             <anvil-component type="QuickyBricks.Components.Stage" name="stage" prop:look="cb-stage"></anvil-component>
             <anvil-component type="QuickyBricks.Components.MoveCard" name="move_card"></anvil-component>
           </div>
-          <anvil-component type="QuickyBricks.Components.TogetherBar" name="together_bar"></anvil-component>
         </div>
         <div class="cb-side">
           <div class="ui-card cb-sel">
@@ -48,6 +46,8 @@
         </div>
       </div>
 
+      <div class="cb-sec"><anvil-component type="QuickyBricks.Components.PlayTiles" name="tiles"></anvil-component></div>
+
       <div class="cb-sec">
         <h2>Today's quests</h2>
         <anvil-component type="RepeatingPanel" name="quests_panel" prop:item_template="QuickyBricks.Items.Quest" prop:role='["cb-quests"]'></anvil-component>
@@ -58,7 +58,7 @@
       </div>
 
       <div class="cb-sec">
-        <h2>My cubes <span class="ui-badge brand"><anvil-component type="Label" name="count_label" prop:role='["inline"]'></anvil-component></span></h2>
+        <h2>My cubes <span class="ui-badge brand"><anvil-component type="Label" name="count_label" prop:role='["inline"]'></anvil-component></span> <a class="ui-btn sm qbn-album-link" href="#album">🌳 Album</a></h2>
         <div class="cb-list">
           <a class="cb-cube cb-new" href="#make" anvil:name="make_tile">
             <span class="plus" aria-hidden="true">+</span><b>Make a cube</b>

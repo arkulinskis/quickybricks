@@ -5,13 +5,13 @@ import anvil.js
 from anvil.js import window
 
 from ._anvil_designer import ShellTemplate
-from ... import auth, bedtime, router, state
+from ... import auth, bedtime, qb, router, state
 
 THEMES = ["auto", "light", "dark"]
 
 
 class Shell(ShellTemplate):
-    """The frame around every page: header (menu for members, Sign in / Get started for visitors), the account menu,
+    """The frame around every page: header (menu for members, sound, the way to the grown-up corner), the account menu,
     the footer and the phone tab bar. Pages use it with <anvil-form layout="QuickyBricks.Layouts.Shell">.
 
     Anvil keeps ONE Shell while pages come and go (open_form only swaps the "content" slot when the layout matches),
@@ -24,14 +24,13 @@ class Shell(ShellTemplate):
         self._outside = anvil.js.report_exceptions(self._close_menu_outside)
         self._keys = anvil.js.report_exceptions(self._key)
         self.sleep_screen.visible = False
-        self.dom_nodes["timer_btn"].addEventListener("click", anvil.js.report_exceptions(self._timer_click))
+        self.dom_nodes["sound_btn"].addEventListener("click", anvil.js.report_exceptions(self._sound_click))
         self.refresh("")
 
     def refresh(self, page):
         me = state.me()
         self.classes.update({"signed-in": bool(me), "signed-out": not me})
         self.member_actions.visible = bool(me)
-        self.guest_actions.visible = not me and page != "auth"
         self.tabbar.visible = bool(me)
         self.menu.visible = False
         state.set_attr(self.brand, "href", "#cubby" if me else "#landing")
@@ -45,12 +44,20 @@ class Shell(ShellTemplate):
             self.menu_email.text = me.get("email") or ""
             self.admin_link.visible = bool(me.get("is_admin"))
         self._show_theme()
-        bedtime.attach(self)  # the ⏰ button and the sleep screen (Tuck-in Time)
+        self._show_sound()
+        bedtime.attach(self)  # the little sun in the header and the sleep screen (Tuck-in Time)
 
     # ---- Tuck-in Time (client_code/bedtime.py)
-    def _timer_click(self, event):
-        self.menu.visible = False
-        bedtime.open_timer()
+    def _sound_click(self, event):
+        qb.QB.setMuted(not qb.QB.muted())
+        self._show_sound()
+        qb.sfx("pop")
+
+    def _show_sound(self):
+        off = bool(qb.QB.muted())
+        b = self.dom_nodes["sound_btn"]
+        b.textContent = "🔇" if off else "🔊"
+        b.setAttribute("aria-pressed", "false" if off else "true")
 
     @handle("wake_hold", "held")
     def wake_hold_held(self, **event_args):

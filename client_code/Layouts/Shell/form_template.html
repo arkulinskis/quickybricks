@@ -13,11 +13,9 @@ layout_metadata:
         <anvil-component type="RepeatingPanel" name="nav_panel" prop:item_template="QuickyBricks.Items.NavLink" prop:role='["contents"]'></anvil-component>
       </nav>
       <div class="ui-header-right">
-        <button type="button" class="qb-timer-btn" anvil:dom-node="timer_btn" aria-label="Play timer"><span aria-hidden="true">⏰</span><span class="qb-timer-txt" anvil:dom-node="timer_txt">Play timer</span></button>
-        <div class="ui-row" anvil:name="guest_actions">
-          <a class="ui-btn ghost" href="#auth">Sign in</a>
-          <a class="ui-btn primary" href="#auth/signup">Get started</a>
-        </div>
+        <a class="qbn-sun" href="#grownups" anvil:dom-node="timer_btn" hidden><span anvil:dom-node="timer_txt" aria-hidden="true"></span></a>
+        <button type="button" class="qbn-hbtn" anvil:dom-node="sound_btn" aria-label="Sound"></button>
+        <a class="qbn-hbtn qbn-key" href="#grownups" aria-label="For grown-ups"><span aria-hidden="true">🔑</span><b>Grown-ups</b></a>
         <div anvil:name="member_actions">
           <anvil-component type="Button" name="avatar_button" prop:role='["avatar"]' prop:tooltip="Your account"></anvil-component>
           <div class="ui-menu" anvil:name="menu">

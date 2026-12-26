@@ -5,7 +5,7 @@ from anvil import *
 from anvil.js import window
 
 from ._anvil_designer import CubbyTemplate
-from ... import qb, router, state
+from ... import qb, router, shelf, state
 
 QUEST_EMOJI = {"roll": "🎲", "world_roll": "🏝️", "chat": "💬", "hands": "🤝", "doodle": "✏️", "hat": "🎩", "egg": "🥚",
                "rainbow": "🌈"}
@@ -22,33 +22,49 @@ class Cubby(CubbyTemplate):
         self.sel_id = None
         state.heading(self.title, 1)
         self.cubes_panel.add_event_handler("x-pick", self._pick)
-        self.together_bar.add_event_handler("changed", self._together_changed)
         self.quests_panel.add_event_handler("x-claim", self._claim)
         self.data = anvil.server.call("get_cubby", qb.today())
         if self._adopt_draft():
             self.data = anvil.server.call("get_cubby", qb.today())
+        shelf.remember(self.data["cubes"])  # stories, words and offline play use this copy
         self._draw()
         if self.data.get("surprises"):
             window.setTimeout(self._surprises, 600)
 
     # ---- loading
     def _adopt_draft(self):
-        d = qb.store_get("draft", None)
+        """The cubes a guest made on this device move in: first the one on the front page, then the shelf, while there is
+        room for hand-made cubes. What doesn't fit (or fails) stays on the device for next time."""
         m = self.data["me"]
-        if not isinstance(d, dict) or not d.get("color") or m["handmade"] >= m["handmade_max"]:
+        d = qb.store_get("draft", None)
+        room = m["handmade_max"] - m["handmade"]
+        first = d if isinstance(d, dict) and d.get("color") else None
+        rest = [c for c in shelf.shelf() if not first or c["sid"] != first.get("sid")]
+        moved, sel = [], None
+        for c in ([first] if first else []) + rest:
+            if room <= 0:
+                break
+            name = c.get("name") if len((c.get("name") or "").strip()) >= 2 else qb.random_name()
+            try:
+                r = anvil.server.call_s("create_cube", name, c["color"], int(c.get("eyes") or 0), int(c.get("mouth") or 0),
+                                        c.get("drawing") or "")
+            except Exception as e:
+                print("create_cube from this device failed: %r" % (e,))
+                break  # keep the rest on this device and try again next visit
+            if c is first:
+                qb.store_set("draft", None)
+            if c.get("sid"):
+                shelf.remove(c["sid"])
+            if c is first and c.get("sid"):
+                qb.store_set("draft", None)
+            if r and r.get("ok"):
+                room -= 1
+                moved.append(r["cube"]["name"])
+                sel = sel or r["cube"]["id"]
+        if not moved:
             return False
-        name = d.get("name") if len((d.get("name") or "").strip()) >= 2 else qb.random_name()
-        try:
-            r = anvil.server.call_s("create_cube", name, d["color"], int(d.get("eyes") or 0), int(d.get("mouth") or 0),
-                                    d.get("drawing") or "")
-        except Exception as e:
-            print("create_cube from draft failed: %r" % (e,))
-            return False  # keep the draft on this device and try again next visit
-        qb.store_set("draft", None)
-        if not r or not r.get("ok"):
-            return False
-        state.toast(r["cube"]["name"] + " from the front page moved into your Cubby! 🎉", "ok")
-        qb.store_set("sel", r["cube"]["id"])
+        state.toast((moved[0] if len(moved) == 1 else "%d cubes" % len(moved)) + " from the front page moved into your Cubby! 🎉", "ok")
+        qb.store_set("sel", sel)
         return True
 
     def _cube(self, cube_id):
@@ -81,8 +97,6 @@ class Cubby(CubbyTemplate):
         self.total_badge.text = "🧊 %d cubes" % m["total"]
         self.handmade_badge.text = "✋ %d/%d hand-made" % (m["handmade"], m["handmade_max"])
         self.gift_button.visible = bool(g["ready"])
-        self.streak_badge.visible = not g["ready"]
-        self.streak_badge.text = "🔥 %d-day streak" % g["streak"]
         self.dream_button.visible = bool((self.data.get("dream") or {}).get("ready"))
 
     def _quests(self):
@@ -219,9 +233,6 @@ class Cubby(CubbyTemplate):
         qb.confetti(80)
         qb.sfx("golden")
         state.toast(msg, "ok")
-
-    def _together_changed(self, **event_args):
-        self._quests()  # the quests' 🔊 buttons follow Read to me
 
     @handle("world_button", "click")
     def world_button_click(self, **event_args):

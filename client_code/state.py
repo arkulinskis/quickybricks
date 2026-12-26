@@ -49,7 +49,13 @@ def toast(message, kind=None):
 def call(fn, *args):
     """Server call for the normal "do something" flows. {"ok": False, "error"} replies are expected problems
     (a missing name, something private): show them and return None."""
-    r = anvil.server.call(fn, *args)
+    try:
+        r = anvil.server.call(fn, *args)
+    except Exception as e:
+        if type(e).__name__ not in ("AppOfflineError", "TimeoutError"):
+            raise
+        toast("There is no connection right now. Please try again in a moment.", "error")
+        return None
     if isinstance(r, dict) and r.get("ok") is False:
         toast(r.get("error") or "That didn't work.", "error")
         return None
@@ -60,7 +66,9 @@ def call_quiet(fn, *args):
     """No spinner, nothing shown if it fails (reading counters and other background calls)."""
     try:
         return anvil.server.call_s(fn, *args)
-    except anvil.server.AppOfflineError:
+    except Exception as e:
+        if type(e).__name__ not in ("AppOfflineError", "TimeoutError"):
+            raise
         return None
 
 
@@ -138,11 +146,30 @@ def ago(iso):
 
 
 def feedback():
-    """Open the Prepsto feedback panel (the app's only feedback channel)."""
-    if window.get("Prepsto") and window.Prepsto.open:
+    """Open the Prepsto feedback panel (the app's only feedback channel). Its script is fetched now, not when the app
+    opens, so nothing contacts prepsto.com until somebody wants to write."""
+    if getattr(window, "Prepsto", None) and window.Prepsto.open:
         window.Prepsto.open()
+        return
+    s = window.document.createElement("script")
+    for k, v in (("src", "https://prepsto.com/_/theme/widget.js"), ("data-prepsto", "uvr5e6b"), ("data-button", "false"), ("data-label", "Submit feedback")):
+        s.setAttribute(k, v)
+    s.addEventListener("load", anvil.js.report_exceptions(_feedback_ready))
+    s.addEventListener("error", anvil.js.report_exceptions(_feedback_failed))
+    getattr(window.document, "head").appendChild(s)
+
+
+def _feedback_ready(event, tries=0):
+    if getattr(window, "Prepsto", None) and window.Prepsto.open:
+        window.Prepsto.open()
+    elif tries < 20:
+        window.setTimeout(lambda: _feedback_ready(None, tries + 1), 150)
     else:
-        window.open("https://prepsto.com/#f/uvr5e6b", "_blank", "noopener")
+        _feedback_failed(None)
+
+
+def _feedback_failed(event):
+    toast("The feedback form didn't open. It lives at prepsto.com/#f/uvr5e6b", "error")
 
 
 # ---------------------------------------------------------------- accessibility (WCAG AA)

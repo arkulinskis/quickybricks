@@ -210,6 +210,13 @@ def random_name():
     return RNG.choice(SYL_A) + RNG.choice(SYL_B)
 
 
+def nickname(cube_id):
+    """A made-up name for another player's cube, always the same for the same cube (the album shows it instead of the
+    name its owner typed)."""
+    n = sum((i + 1) * ord(ch) for i, ch in enumerate(str(cube_id)))
+    return SYL_A[n % len(SYL_A)] + SYL_B[(n // 7) % len(SYL_B)]
+
+
 def clean_name(name):
     """A cube name a kid can see: 2-14 letters, digits, spaces, - and ', and nothing rude. None if not OK."""
     s = re.sub(r"\s+", " ", str(name or "")).strip()

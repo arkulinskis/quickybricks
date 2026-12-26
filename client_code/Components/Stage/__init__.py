@@ -6,7 +6,7 @@ from ... import qb
 
 
 class Stage(StageTemplate):
-    """One 3D stage (QBP.hero / QBP.cubby / QBP.world in theme/assets/qb-play.js).
+    """One 3D stage (QBP.hero / cubby / world in theme/assets/qb-play.js, QBP.story / words / bricks in qb-more.js).
 
         self.stage.mount("hero", cube, {"guest": True, "onResult": fn}, pad=self.dom_nodes["pad"])
 
@@ -61,8 +61,14 @@ class Stage(StageTemplate):
             self.ctl = qb.QBP.hero(host, qb.js_value(data), o)
         elif kind == "cubby":
             self.ctl = qb.QBP.cubby(host, qb.js_value(data), o)
-        else:
+        elif kind == "world":
             self.ctl = qb.QBP.world(host, qb.js_value(data), o)
+        elif kind == "story":
+            self.ctl = qb.QBP.story(host, qb.js_value(data), o)
+        elif kind == "words":
+            self.ctl = qb.QBP.words(host, qb.js_value(data), o)
+        else:
+            self.ctl = qb.QBP.bricks(host, qb.js_value(data), o)
 
     @handle("", "show")
     def form_show(self, **event_args):

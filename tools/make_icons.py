@@ -2,8 +2,8 @@
 
     python -I tools/make_icons.py [--bg "#ffffff"]
 
-Writes theme/assets/icon-512.png (Anvil's app icon: tab, link previews, home screen; transparent corners) and
-theme/assets/icon-180.png (iPhone home screen; iOS wants no transparency, so it sits on --bg, default white).
+Writes theme/assets/icon-512.png (Anvil's app icon: tab, link previews, home screen; transparent corners),
+theme/assets/icon-192.png (the installed app) and theme/assets/icon-180.png (iPhone home screen; iOS wants no transparency, so it sits on --bg, default white).
 Run it again whenever icon.svg changes. The loading spinner uses icon.svg directly (web/theme.css).
 """
 import pathlib
@@ -41,6 +41,7 @@ def main():
         sys.exit("theme/assets/icon.svg is missing")
     bg = sys.argv[sys.argv.index("--bg") + 1] if "--bg" in sys.argv else "#ffffff"
     render(512, ASSETS / "icon-512.png")
+    render(192, ASSETS / "icon-192.png")  # the installed app (server_code/app_mode.py)
     render(180, ASSETS / "icon-180.png", bg)
 
 

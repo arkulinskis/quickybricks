@@ -572,6 +572,7 @@ native_deps:
         var ours = document.getElementById('ui-favicon');
         if (!ours) return;
         document.querySelectorAll('link[rel~="icon"]').forEach(function (l) { if (l !== ours) l.remove(); });
+        document.querySelectorAll('link[rel="manifest"]').forEach(function (l) { l.setAttribute('href', '_/api/manifest.json'); });
       }
       keep();
       document.addEventListener('DOMContentLoaded', keep);
@@ -580,13 +581,13 @@ native_deps:
     </script>
 
     <link rel="stylesheet" href="_/theme/icons.css?v=f9c5b793c2">
-    <link rel="stylesheet" href="_/theme/app.css?v=255f8e647f">
+    <link rel="stylesheet" href="_/theme/app.css?v=f7289c28e2">
     <script src="_/theme/app-kit.js?v=d6b8dc91c2"></script>
     <script src="_/theme/ark-music.js?v=4ee0f1e082"></script>
-    <script src="_/theme/qb.js?v=9ac7b93a93"></script>
+    <script src="_/theme/qb.js?v=8d5f898ac1"></script>
     <script src="_/theme/qb-scene.js?v=99ef92b869"></script>
-    <script src="_/theme/qb-play.js?v=7181e19c48"></script>
-    <script src="_/theme/qb-more.js?v=1cfb9bdead"></script>
+    <script src="_/theme/qb-play.js?v=d95477a20e"></script>
+    <script src="_/theme/qb-more.js?v=ecba58dabf"></script>
 package_name: QuickyBricks
 runtime_options:
   client_version: '3'

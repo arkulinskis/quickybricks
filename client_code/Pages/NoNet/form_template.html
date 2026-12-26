@@ -1,0 +1,21 @@
+<anvil-form layout="QuickyBricks.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap qbn-page qbn-nonet">
+      <svg viewBox="0 0 480 260" role="img" aria-label="A cube on the beach waves at an island far across the sea">
+        <rect width="480" height="260" rx="26" fill="#bfeaff"/><circle cx="400" cy="56" r="26" fill="#ffd23f"/>
+        <path d="M0 150h480v84a26 26 0 0 1-26 26H26a26 26 0 0 1-26-26z" fill="#4cb9ea"/>
+        <path d="M320 152c10-26 40-34 62-34s46 10 56 34z" fill="#ffe0a3"/><path d="M380 122V88" stroke="#8a5430" stroke-width="7" stroke-linecap="round"/><g fill="#2fa866"><ellipse cx="364" cy="86" rx="20" ry="7" transform="rotate(-18 364 86)"/><ellipse cx="398" cy="86" rx="20" ry="7" transform="rotate(18 398 86)"/><ellipse cx="381" cy="76" rx="8" ry="15"/></g>
+        <g stroke="#dff6ff" stroke-width="5" stroke-linecap="round" fill="none"><path d="M210 180q10-8 20 0t20 0"/><path d="M300 206q10-8 20 0t20 0"/><path d="M250 232q10-8 20 0t20 0"/></g>
+        <path d="M0 196c60-26 150-16 190 64H26a26 26 0 0 1-26-26z" fill="#ffe0a3"/>
+        <g transform="translate(66 128)"><rect width="74" height="74" rx="16" fill="#ff5fa2" stroke="#3b2a5a" stroke-width="5"/><ellipse cx="26" cy="32" rx="5" ry="8" fill="#2b1d45"/><ellipse cx="50" cy="32" rx="5" ry="8" fill="#2b1d45"/><path d="M27 50q11 10 22 0" stroke="#2b1d45" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M76 20q16-8 20-24" stroke="#3b2a5a" stroke-width="7" fill="none" stroke-linecap="round"/></g>
+      </svg>
+      <anvil-component type="Label" name="title" prop:role='["page-title"]'></anvil-component>
+      <anvil-component type="Label" name="lead" prop:role='["page-lead"]'></anvil-component>
+      <div class="qbn-bar">
+        <a class="ui-btn lg primary" href="#landing">🧊 Play here</a>
+        <anvil-component type="Button" name="again_button" prop:text="🔭 Look again" prop:role='["btn", "btn-lg"]'></anvil-component>
+      </div>
+      <anvil-component type="QuickyBricks.Components.PlayTiles" name="tiles"></anvil-component>
+    </div>
+  </anvil-block>
+</anvil-form>

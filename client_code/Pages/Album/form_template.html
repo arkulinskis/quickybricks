@@ -1,0 +1,24 @@
+<anvil-form layout="QuickyBricks.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap qbn-page">
+      <div class="qbn-ask">
+        <span class="qbn-ask-em" aria-hidden="true">🌳</span>
+        <anvil-component type="Label" name="title" prop:role='["page-title"]'></anvil-component>
+        <anvil-component type="Button" name="poster_button" prop:text="🖼️ Poster" prop:role='["btn", "btn-lg", "btn-lemon"]'></anvil-component>
+      </div>
+      <div anvil:name="guest_part">
+        <anvil-component type="RepeatingPanel" name="cubes_panel" prop:item_template="QuickyBricks.Items.BigTile" prop:role='["qbn-grid"]'></anvil-component>
+        <div class="qbn-bar">
+          <a class="ui-btn lg primary" href="#make" anvil:name="new_link">➕ New cube</a>
+          <anvil-component type="Button" name="room_button" prop:text="🔒 Make room" prop:role='["btn", "btn-lg"]'></anvil-component>
+          <anvil-component type="Button" name="change_button" prop:text="🎨 Change this one" prop:role='["btn", "btn-lg"]'></anvil-component>
+        </div>
+        <span class="qbn-dots qbn-center" aria-hidden="true" anvil:dom-node="count"></span>
+      </div>
+      <div class="qbn-tree" anvil:name="tree_part">
+        <div class="ui-empty" anvil:name="none_part"><div class="ui-empty-em" aria-hidden="true">🧊</div><h2>No cubes yet</h2><a class="ui-btn primary lg" href="#make">Make the first one</a></div>
+        <anvil-component type="RepeatingPanel" name="rows_panel" prop:item_template="QuickyBricks.Items.AlbumRow" prop:role='["qbn-gens"]'></anvil-component>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

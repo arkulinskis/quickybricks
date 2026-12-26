@@ -5,7 +5,7 @@ from ... import moves, state
 
 
 class TogetherBar(TogetherBarTemplate):
-    """Play together / Read to me toggles and the two names (Landing, Cubby, cube card). Saves straight into this
+    """Play together / Read to me toggles and the two names (the grown-up corner). Saves straight into this
     browser (moves.py) and raises `changed` so a page can redraw what depends on it (the Cubby's quest 🔊 buttons)."""
 
     def __init__(self, **properties):

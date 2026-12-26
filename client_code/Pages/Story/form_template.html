@@ -1,0 +1,36 @@
+<anvil-form layout="QuickyBricks.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap qbn-page">
+      <div anvil:name="choose_part">
+        <div class="qbn-ask">
+          <anvil-component type="Button" name="back_button" prop:text="◀" prop:role='["qbn-round"]' prop:tooltip="Back"></anvil-component>
+          <span class="qbn-ask-em" anvil:dom-node="q_em" aria-hidden="true"></span>
+          <anvil-component type="Label" name="question" prop:role='["page-title"]'></anvil-component>
+          <span class="qbn-dots" aria-hidden="true"><i anvil:dom-node="d0"></i><i anvil:dom-node="d1"></i><i anvil:dom-node="d2"></i></span>
+        </div>
+        <anvil-component type="RepeatingPanel" name="choice_panel" prop:item_template="QuickyBricks.Items.BigTile" prop:role='["qbn-grid"]'></anvil-component>
+        <section class="qbn-books" anvil:name="books_part">
+          <h2>📚 Again, again!</h2>
+          <anvil-component type="RepeatingPanel" name="books_panel" prop:item_template="QuickyBricks.Items.BigTile" prop:role='["qbn-grid", "qbn-shelf"]'></anvil-component>
+        </section>
+      </div>
+      <div class="qbn-show" anvil:name="play_part">
+        <div class="qbn-ask">
+          <anvil-component type="Button" name="close_button" prop:text="◀" prop:role='["qbn-round"]' prop:tooltip="Another story"></anvil-component>
+          <anvil-component type="Label" name="title" prop:role='["qbn-story-title"]'></anvil-component>
+          <span class="qbn-dots" aria-hidden="true"><i anvil:dom-node="p0"></i><i anvil:dom-node="p1"></i><i anvil:dom-node="p2"></i><i anvil:dom-node="p3"></i></span>
+        </div>
+        <anvil-component type="QuickyBricks.Components.Stage" name="stage" prop:look="qbn-stage"></anvil-component>
+        <div class="qbn-tell">
+          <anvil-component type="Button" name="say_button" prop:text="🔊" prop:role='["qbn-round"]'></anvil-component>
+          <div class="qbn-tell-text" aria-live="polite"><anvil-component type="Label" name="text" prop:role='["qbn-story-text"]'></anvil-component><span class="qbn-end" anvil:name="end_badge">The end 💤</span></div>
+          <anvil-component type="Button" name="next_button" prop:text="▶" prop:role='["qbn-round", "qbn-go"]' prop:tooltip="Next part"></anvil-component>
+        </div>
+        <div class="qbn-bar" anvil:name="end_row">
+          <anvil-component type="Button" name="again_button" prop:text="🔁 Again" prop:role='["btn", "btn-lg"]'></anvil-component>
+          <anvil-component type="Button" name="new_button" prop:text="📖 New story" prop:role='["btn", "btn-lg", "btn-primary"]'></anvil-component>
+        </div>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

@@ -269,7 +269,7 @@
     sync: function () {
       var M = window.ArkMusic;
       if (!M) return;
-      if (QB.music.live > 0 && !QB.muted() && !QB.paused) M.play(QB.MUSIC, { volume: 0.32, shuffle: true });
+      if (QB.music.live > 0 && !QB.muted() && !QB.paused && navigator.onLine !== false) M.play(QB.MUSIC, { volume: 0.32, shuffle: true });
       else M.stop(QB.paused ? 2.5 : null);   // bedtime: a slow fade
     },
     add: function () { QB.music.live++; QB.music.sync(); },
@@ -620,11 +620,7 @@
       snap.addEventListener('click', function (e) { e.stopPropagation(); self.snapshot(); });
       container.appendChild(snap);
     }
-    if (opts.sound !== false) {
-      var sb = document.createElement('button'); sb.type = 'button'; sb.className = 'qb-sound'; sb.setAttribute('aria-label', 'Sound on or off');
-      var paint = function () { sb.textContent = QB.muted() ? '🔇' : '🔊'; }; paint();
-      sb.addEventListener('click', function (e) { e.stopPropagation(); QB.setMuted(!QB.muted()); paint(); if (!QB.muted()) QB.sfx('pop'); });
-      container.appendChild(sb);
+    if (opts.sound !== false) {   // the sound button itself is in the header (Layouts/Shell)
       this._music = true; QB.music.add();
     }
   }
@@ -804,6 +800,10 @@
       var dx = e.clientX - start.x, dy = e.clientY - start.y, dist = Math.sqrt(dx * dx + dy * dy), palm = start.palm;
       start = null;
       if (palm) return;
+      if ((QB.drowsy || 0) >= 1) {   // fast asleep: a tap only gets a soft snore
+        var zz = self.nearAt(e.clientX, e.clientY); if (zz) { var zp = zz.root.position.clone(); zp.y += zz.size * .7; self.burst(zp, '💤', 1, { up: .5, g: -.1, speed: .1, size: .4, life: 1.8 }); }
+        return;
+      }
       if (dist > 28 && self.onSwipe) { self.onSwipe(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'E' : 'W') : (dy > 0 ? 'S' : 'N')); return; }
       if (dist > 28) return;
       var a = self.nearAt(e.clientX, e.clientY);
@@ -1305,6 +1305,7 @@
   QB.roller = function (stage, o) {
     var queue = null;
     function go(dir) {
+      if ((QB.drowsy || 0) >= 1) return;   // bedtime (client_code/bedtime.py)
       var a = o.getActor();
       if (!a) { if (o.noActor) o.noActor(); return; }
       if (a.rolling || a.busy || a.waiting) { queue = dir; return; }

@@ -1,0 +1,13 @@
+<div class="qbn-tile-item">
+  <button type="button" class="qbn-tile" anvil:name="tile" anvil:on-dom:click="self.tile_click">
+    <span class="qbn-star" anvil:dom-node="star" role="img" aria-label="Done">⭐</span>
+    <span class="qbn-em" anvil:dom-node="em" aria-hidden="true"></span>
+    <canvas class="qbn-build" anvil:dom-node="cv" aria-hidden="true"></canvas>
+    <anvil-component type="QuickyBricks.Components.Thumb" name="thumb" prop:size="96"></anvil-component>
+    <anvil-component type="Label" name="name" prop:role='["qbn-tile-name"]'></anvil-component>
+    <anvil-component type="Label" name="sub" prop:role='["qbn-tile-sub"]'></anvil-component>
+    <span class="qbn-parents" anvil:name="parents_row">
+      <anvil-component type="QuickyBricks.Components.Thumb" name="p1" prop:size="38"></anvil-component><span aria-hidden="true">💕</span><anvil-component type="QuickyBricks.Components.Thumb" name="p2" prop:size="38"></anvil-component>
+    </span>
+  </button>
+</div>
