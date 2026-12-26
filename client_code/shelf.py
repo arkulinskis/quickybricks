@@ -113,5 +113,10 @@ def mine():
 
 def friend(not_id):
     """Company for a story: another of the child's own cubes when there is one, else a cube that lives here."""
-    own = [c for c in mine() if c["id"] != not_id][:5]
-    return qb.pick(own) if own and window.Math.random() < 0.6 else qb.pick([f for f in FRIENDS if f["id"] != not_id])
+    cubes = mine()
+    own = [c for c in cubes if c["id"] != not_id][:5]
+    if own and window.Math.random() < 0.6:
+        return qb.pick(own)
+    near = qb.QB.colorName(next((c["color"] for c in cubes + FRIENDS if c["id"] == not_id), ""))
+    left = [f for f in FRIENDS if f["id"] != not_id]
+    return qb.pick([f for f in left if qb.QB.colorName(f["color"]) != near] or left)  # two cubes that look different

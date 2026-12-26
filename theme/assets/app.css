@@ -1228,6 +1228,7 @@ button.qbn-round.on { background: var(--c-lemon); color: #3b2a5a; }
 .qbn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 12px; }
 .qbn-grown .qbn-row :is(.ui-btn, .anvil-role-btn > button) { min-height: 48px; }
 .anvil-role-qbn-state { font-weight: 800; color: var(--c-accent-text); }
+.qbn-grown .qb-together-row, .qbn-grown .qb-together-names { justify-content: flex-start; }
 .qbn-videos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 0 0 10px; }
 .qbn-videos figure { margin: 0; } .qbn-videos figcaption { margin-top: 12px; font-weight: 700; }
 .qbn-grown .qbn-small { text-align: left; margin-left: 0; }

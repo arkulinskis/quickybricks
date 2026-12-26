@@ -26,12 +26,17 @@ class Words(WordsTemplate):
         state.heading(self.head, 1)
         for lang, _ in words.LANGS:
             self.nodes["row_" + lang].addEventListener("click", self._speaker(lang))
-            self.nodes["ico_" + lang].textContent = "🔊" if self._voice(lang) else "👄"
         for g in words.GROUPS:
             self.nodes["g_" + g["key"]].addEventListener("click", self._grouper(g["key"]))
+        self._icons()
+        window.setTimeout(self._icons, 1500)  # browsers load their list of voices a moment late
         cube = dict(shelf.mine()[0])
         self.stage.mount("words", cube, {"onChoose": self._choose, "onTap": self._tap})
         self._show()
+
+    def _icons(self):
+        for lang, _ in words.LANGS:
+            self.nodes["ico_" + lang].textContent = "🔊" if self._voice(lang) else "👄"
 
     def _voice(self, lang):
         return bool(qb.QBP.hasVoice(lang))

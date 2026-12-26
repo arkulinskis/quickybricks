@@ -117,7 +117,7 @@ class Story(StoryTemplate):
         self.end_badge.visible = False
         for n in range(4):
             self.nodes["p%d" % n].classList.toggle("on", n <= i)
-        self.say_button.visible = self.can_say
+        self.say_button.visible = moves.can_say()
         if self.stage.live():
             self.stage.ctl.beat(i)
         if moves.readaloud():

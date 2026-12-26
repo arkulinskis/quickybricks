@@ -49,15 +49,18 @@ client_code/
                  router.show() calls leave() on the old page
   qb.py          Python <-> engine: window.QB_BRIDGE (whitelist roll_cube, get_faces), qb.store_get (browser storage)
   Layouts/Shell  header, account menu, footer (4 links), phone tab bar
-  Pages/         Landing (playground), Auth, Cubby, Make, Cube, World, Shop, Champs, Profile, Admin
+  Pages/         Landing (the game), Story, Bricks, Words, Album, Grownups, NoNet, Auth, Cubby, Make, Cube, World, Shop,
+                 Champs, Profile, Admin
   Components/    Stage (mounts a 3D controller), DrawPad, Thumb, Cubedex, LoveBar, Rainbow
-  Dialogs/       Baby, CubeCard, Doodle, Report, SendOut, Surprise        Items/  lists
+  Dialogs/       Baby, CubeCard, GrownupGate, TuckIn, Report, SendOut, Surprise        Items/  lists
 server_code/     rules.py (every number, the six roll events, shop items, world map, names, colours, chat),
                  Cubes.py, World.py, Shop.py, Champs.py, Quests.py, Safety.py, DemoData.py, Accounts, Admin,
                  Feedback, common.py, SchemaCheck, legal_server, seo_routes
-theme/assets/    qb.js (the old _qb.html, unchanged: game data, faces/thumbnails, sounds, d-pad, draw pad, three.js
+theme/assets/    qb.js (game data, faces/thumbnails, sounds, d-pad, draw pad, three.js
                  Stage/Actor, the roller), qb-play.js (glue: UI.api/UI.toast via QB_BRIDGE; controllers QBP.hero,
                  QBP.cubby, QBP.world; QBP.thumb/face/cubedex/poster/chatClean), three.min.js (r158 UMD),
+                 qb-scene.js (QB.builder merges models into one mesh; Stage.sky/nature/scenery), qb-more.js (QB.act + the
+                 acts table, QBP.demo/story/words/bricks, local voices, album poster, offline copy),
                  ark-music.js (shared player, generated), app.css, app-kit.js, theme.css
 ```
 
@@ -81,21 +84,45 @@ theme/assets/    qb.js (the old _qb.html, unchanged: game data, faces/thumbnails
 - **Play together:** `client_code/moves.py` holds the Silly Moves (`MOVES`, `SPECIAL`, `SHEET`), the settings and the
   turn (browser storage keys `together`, `readaloud`, `names`, `turn`; no server). `Components/MoveCard` sits over the top
   of a stage inside a `.qb-stagebox` (never over the d-pad); pages call `self.move_card.show_for(res)` from their roll
-  hook (Landing, Cubby, Cube; not the World). `Components/TogetherBar` = the toggles + names under the stage.
-  Read to me = `QBP.say/sayIf/hush` in qb-play.js (speechSynthesis, a local English voice when there is one);
+  hook (Landing, Cubby, Cube; not the World). Each move = (words, picture, acts): the cube shows it (`QBP.demo`).
+  `Components/TogetherBar` = the toggles + names, in the grown-up corner.
+  Read to me = `QBP.say/sayIf/hush` in qb-play.js (speechSynthesis, ONLY voices with `localService`: online voices send the text away; without one the
+  button is hidden);
   `state.toast` speaks through `QBP.sayIf`, `router.show` calls `QBP.hush`, `Items/Quest` has a 🔊.
 - **Paper Cube:** `QBP.papercraft(cube, moves.sheet())` (via `qb.paper_cube`), 1654x2339 PNG, content inside the top
   2150 px so Letter prints it whole. Net = START_ORIENT (heart top, face, cupcake, swirl upside down; cloud left, spring
   right). Side pictures come from `QB.paintIcon` (the 3D textures call the same function).
-- **Tuck-in Time:** `client_code/bedtime.py` (timer in storage key `timer`, 15 s clock started by Shell's show, the ⏰
-  button and the sleep screen live in `Layouts/Shell`), `Dialogs/PlayTimer`, `Dialogs/TuckIn` + `Items/TuckCube`,
+- **Tuck-in Time:** `client_code/bedtime.py` (timer in storage key `timer`, 15 s clock started by Shell's show, the
+  little sun and the sleep screen live in `Layouts/Shell`), set in Pages/Grownups. No warning, no countdown: `QB.drowsy`
+  0..1 rises in the last 3 minutes and every stage, the light and the music follow; a page with `playing()` True (a story)
+  may finish first. `Dialogs/TuckIn` + `Items/TuckCube`,
   `Components/GrownupHold` (3 s press-and-hold: the user wanted a simple grown-up check, no stored PIN). While asleep
   `QB.paused` stops 3D drawing and music, QB.keys ignores keys and the World stops polling. Server: `Cubes.tuck_in(day)`
   / `claim_dream(day)`, `dream_day` + `dream_at` inside `users.inventory` (no column); ready when the browser's day is
   later AND 6 h passed (`DREAM_WAIT`); the browser's day is trusted only within a day of the server's.
 - **Gentle streak:** `gift_info` no longer resets a missed day.
 
+## For small children: rules that every change keeps (2026-12-26)
+
+- Everything a child taps is at least 60 px, one tap, no precise drag; a joke or reward must be visible without sound.
+- `gate.py`: every `<a>` out of the app, `#auth`, `#profile`, `#admin`, `#grownups`, the avatar and feedback ask for a
+  3-second hold (open for 10 minutes, in memory). New page for grown-ups? Add it to `LOCKED`. The link to Little Hero is in
+  Pages/Grownups and nowhere else.
+- `shelf.py`: `mine()` = the child's cubes whoever is signed in (a member's copy under `cubes`, a guest's `draft` + `shelf`).
+  A draft with `fresh` was never played with: the Cubby of somebody who has cubes doesn't adopt it.
+- **Offline:** `QBP.offline.save()` puts the page, engine, fonts and runtime into Anvil's service-worker cache ("v0") once per
+  version; `startup.py` starts without a server when the first call fails. Pages that need the server are in
+  `router.NEEDS_NET` (they show Pages/NoNet). A new file the game needs offline: the list in `offline.save` (qb-more.js).
+  Test with a service worker and no network: BusyBun-forms/tools/live/drive.mjs, `KEEP_SW=1`, the same profile twice.
+- **No outside address on load:** no CDN, font service or widget in anvil.yaml; the promise in Landing and Grownups depends
+  on it. Prepsto's script loads in `state.feedback()`, YouTube after a click.
+- **Stories:** `stories.py`: 6 places x 6 events, each written by hand in four parts with stage directions. **Builds:**
+  `bricks.py`. **Words:** `words.py`, masculine forms (le cube, klucis). `tools/testing/test_client_data.py` checks all three
+  (lengths, known acts, gravity and balance of every build).
+
 ## Recipes
+
+- **New story act:** `ACTS` in qb-more.js. **New place:** `Stage.prototype.scenery` in qb-scene.js + the stories for it.
 
 - **New Silly Move:** add it to `MOVES` in client_code/moves.py (indoor-safe, starts lower-case).
 - **New page / server function / table:** template-forms recipes; add the address to tools/ui/smoke.js.

@@ -52,7 +52,7 @@ def _outside(link):
     raw = str(link.getAttribute("href") or "")
     if raw.startswith("#"):
         return raw if raw[1:].split("/")[0] in LOCKED else ""
-    if not raw or raw.startswith("javascript"):
+    if not raw or raw.startswith("javascript") or link.hasAttribute("download"):  # a poster or photo saved to the device
         return ""
     return raw if str(link.origin) != str(window.location.origin) or str(link.pathname) != str(window.location.pathname) else ""
 

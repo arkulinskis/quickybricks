@@ -260,6 +260,12 @@ assert T.happenings.search(kind="birth")
 mine["love"] = R.LOVE_MAX
 bad(call("hold_hands", ids[0], demo_open.get_id()), "resting after holding hands")
 ok(call("use_item", "whistle", ids[0]))
+al = call("get_album")  # the album: my cubes, parents by id, and another player's parent under a made-up name
+kid = [c for c in al["cubes"] if c["id"] == baby["id"]][0]
+other_id = demo_open.get_id()
+assert set(kid["parents"]) == {ids[0], other_id} and kid["gen"] == 2 and ids[0] not in al["others"]
+assert al["others"][other_id]["name"] == R.nickname(other_id) != demo_open["name"] and al["others"][other_id]["owner"] == ""
+assert "drawing" not in al["others"][other_id] and R.clean_name(R.nickname(other_id)), "no doodles of strangers"
 fam = ok(call("get_cube", baby["id"]))["cube"]
 assert len(fam["parents"]) == 2 and fam["mine"]
 assert ok(call("get_cube", ids[0]))["cube"]["children_total"] == 1
@@ -336,7 +342,7 @@ ok(call("admin_delete_chat", chats[0]["id"]))
 as_user(None)
 pulse = call("get_pulse")
 assert pulse["cubes"] > 0 and "babies_today" in pulse, "anyone can see the live numbers"
-assert denied("claim_quest", "roll") and denied("claim_chest") and denied("mark_seen", [])
+assert denied("get_album") and denied("claim_quest", "roll") and denied("claim_chest") and denied("mark_seen", [])
 
 carl = person("carl@example.com", "Carl")
 as_user(carl)

@@ -7,9 +7,18 @@ A silly 3D browser game for kids (played with a grown-up; accounts 16+). Every c
 
 ## What it does
 
-**For visitors (no account):** the landing page *is* the game: a real 3D cube you can roll (arrows, keys, swipe), recolour,
-give 1 of 10 eyes and 1 of 10 mouths, doodle on and name. The six roll events fire with sounds and particles. "Keep this
-cube" leads to sign-up and the cube moves into the new player's Cubby automatically.
+**For visitors (no account):** the landing page *is* the game: one 3D cube on its hill, one big 🎲, a brush (the Cube Maker),
+the child's cubes and three pictures. Everything below works without an account and, after one visit, without a connection:
+- **Story** (`#story`): three taps choose who, where and what happens; two cubes act out one of 36 written stories in four
+  parts (`client_code/stories.py`, `QBP.story`). Heard stories stay on a bookshelf in this browser.
+- **Blocks** (`#bricks`): ten builds for real wooden blocks, one block at a time (`bricks.py`; the test checks that each stands).
+- **Words** (`#words`): colours, sizes and feelings in English, French and Latvian on the child's cube, with "Find it".
+- **Album** (`#album`): up to six cubes on this device; for members the whole family by generation, with a poster. Another
+  player's cube gets a made-up name there, never the typed one, and no doodle.
+- **Grown-up corner** (`#grownups`, a 3-second hold): bedtime, sound, playing together, offline copy, what is stored, account,
+  videos, feedback, the link to Little Hero.
+- **The gate** (`gate.py`): links out, sign-up, profile and feedback ask for the same hold, so a child can't leave by accident.
+- After sign-up the cubes of this device move into the Cubby.
 
 **The core rules:**
 - Every character is a rounded 3D cube with a colour, eyes, a mouth, an optional face doodle and a name.
@@ -37,7 +46,7 @@ cube" leads to sign-up and the cube moves into the new player's Cubby automatica
 pushes it (it tumbles away from your finger); cubes in the Cubby and the World hop, wiggle, yawn, giggle and spin by
 themselves; seasonal decorations (Halloween pumpkins and bats, winter snow and snowmen, spring flowers, summer palms);
 the World turns to night with stars and a moon from 8 pm to 7 am; 📸 snapshots of the Cubby and the World; a family
-poster PNG from any cube card; live numbers on the landing page (cubes, babies born today, cubes in the World).
+poster PNG from any cube card; the landscape follows the time of day and the season.
 
 **For players:**
 - **Cubby** (`#cubby`, home): a 3D play mat with up to 16 cubes to roll around, every cube as a thumbnail, sparkles,
@@ -57,18 +66,18 @@ poster PNG from any cube card; live numbers on the landing page (cubes, babies b
 - **Cube Champs** (`#champs`): leaderboard (most cubes, biggest families), 15 stickers, the Cubedex (100 faces).
 
 **Play together, off the screen, and stopping (2026-11-20):**
-- **Play together** (under the cube on the landing page, the Cubby and your cube card): every roll pops a Silly Move
-  card for the side on top ("BOING! Mia leads: 3 big spring jumps!"; 6 indoor-safe moves per side, special cards for
-  golden, present and Rainbow rolls); Done passes the turn between the little one and the grown-up (two editable
-  names, kept only in the browser). **Read to me** speaks the cards, messages and quests (🔊) with the browser's voice.
-- **Paper cube** (landing page, your own cube cards): a print-and-fold A4/Letter PNG of the cube (colour, face, doodle,
+- **Play together** (switched on in the grown-up corner): every roll pops a Silly Move card for the side on top; the cube
+  shows the move, a picture says it too. Done passes the turn between the little one and the grown-up. **Read to me** speaks
+  cards, stories and quests, only with a voice stored on the device (online voices would send the text away).
+- **Paper cube** (grown-up corner, your own cube cards): a print-and-fold A4/Letter PNG of the cube (colour, face, doodle,
   side pictures, cut/fold lines, glue tabs with quickybricks.com, the six Silly Moves). Folded, the opposite sides
   match the 3D cube.
-- **Tuck-in Time:** ⏰ Play timer in the header on every page (10/15/20/30 min; changing or stopping it needs a
-  grown-up's 3-second hold, no PIN). 2 minutes before the end the cubes get sleepy (dusk tint); at 0 the child tucks up
-  to 6 cubes into bed, the music fades, and a sleep screen covers the game until a grown-up holds Wake up or 30 minutes
-  pass. Signed-in players find a 💭 Dream gift in the Cubby the next morning (12-25 ✨ or, 1 in 4, a new hat).
-- The landing page says it plainly: no ads, nothing to buy (sparkles are only earned).
+- **Tuck-in Time, a natural end:** a grown-up sets 10 to 30 minutes in the corner. No countdown, no warning: a little sun
+  sinks in the header, and in the last three minutes the cubes get slower, yawn and sit down, light and music go down
+  (`QB.drowsy` 0..1). A story may finish. Then the child tucks up to 6 cubes in and a sleep screen covers the game until a
+  grown-up holds Wake up or 30 minutes pass. Members find a 💭 Dream gift in the Cubby the next morning.
+- No ads, nothing to buy, no tracking. Loading the game contacts only its own address; music comes from our own music address, YouTube
+  and the feedback form load only when a grown-up opens them.
 
 **For everyone:** sign-up with email and password or Google, feedback through Prepsto ("Submit feedback" in the footer and menu opens its panel),
 and the Privacy & Terms page (footer link, `#legal`).
@@ -124,10 +133,12 @@ git push origin master                           # deploy: Anvil pulls master
 
 ```
 client_code/    native Anvil Forms: Layouts/Shell, Pages/, Components/, Dialogs/, Items/; router.py, state.py, qb.py
-                (the engine bridge), moves.py (Play together), bedtime.py (Tuck-in Time), legal.py
+                (the engine bridge), moves.py (Play together), bedtime.py (Tuck-in Time), shelf.py (cubes on this device),
+                stories.py, bricks.py, words.py, gate.py, offline.py, legal.py
 server_code/    rules.py (game numbers), Cubes.py, World.py, Shop.py, Champs.py, Quests.py, Safety.py, DemoData.py,
-                Accounts.py, Admin.py, common.py, legal_server.py, seo_routes.py
-theme/assets/   qb.js (the three.js engine), qb-play.js (stage controllers, Paper Cube, Read to me), three.min.js,
+                Accounts.py, Admin.py, app_mode.py (web manifest), common.py, legal_server.py, seo_routes.py
+theme/assets/   qb.js (the three.js engine), qb-scene.js (landscapes, merged models), qb-play.js (hero, Cubby, World,
+                Paper Cube), qb-more.js (acts, story, words, blocks, voices, album, offline copy), three.min.js,
                 app.css, app-kit.js, icons
 tools/          check.py, ui_test.py (+ ui/smoke.js), assets.py, testing/ (server tests on a mock)
 ```

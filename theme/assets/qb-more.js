@@ -229,11 +229,12 @@
       if (it.kind === 'mood') { var m = MOOD[it.key]; a.setMood([m[0], m[1]]); if (!quiet) { QB.act(stage, a, m[2]); if (m[3]) stage.burst(top(a), m[3], 3, { up: 1.1, g: .8, speed: .4, size: .36 }); } }
       if (it.kind === 'size' && !quiet) QB.sfx(it.key === 'tiny' || it.key === 'small' ? 'tuck' : 'boing');
     }
+    function view(w) { stage.opts.fitW = w; stage.placeCamera(); }   // step back far enough for everybody
     function clearTrio() { trio.forEach(function (a) { stage.remove(a.d.id); }); trio = []; asking = false; }
     var ctl = {
       show: function (it) {
         if (!stage) { todo = function () { ctl.show(it); }; return; }
-        clearTrio(); if (!me) me = stage.add(Object.assign({}, cube, { id: 'me', orient: QB.START, grown: true })); put(me, it.kind === 'size' ? -.75 : 0, .2);
+        clearTrio(); view(1.8); if (!me) me = stage.add(Object.assign({}, cube, { id: 'me', orient: QB.START, grown: true })); put(me, it.kind === 'size' ? -.75 : 0, .2);
         if (it.kind === 'size' && !pal) { pal = stage.add({ id: 'pal', name: 'Pipkins', color: '#ffd23f', eyes: 0, mouth: 0, orient: QB.START, grown: true }); put(pal, 1.15, .1); }
         if (it.kind !== 'size' && pal) { stage.remove('pal'); pal = null; }
         wear(me, it);
@@ -241,7 +242,7 @@
       ask: function (items) {
         if (!stage) { todo = function () { ctl.ask(items); }; return; }
         clearTrio(); if (me) { stage.remove('me'); me = null; } if (pal) { stage.remove('pal'); pal = null; }
-        var gap = (stage.aspect || 1) < .8 ? 1.08 : 1.45, s = (stage.aspect || 1) < .8 ? .8 : 1;
+        var gap = (stage.aspect || 1) < 1.2 ? 1.2 : 1.45, s = 1; view(gap + .62);
         trio = items.map(function (it, i) {
           var a = stage.add(Object.assign({}, cube, { id: 'q' + i, scale: s, orient: QB.START, grown: true, hat: it.kind === 'size' ? '' : cube.hat })); put(a, (i - 1) * gap, .2); wear(a, it, true);
           if (it.kind === 'size') sizeTo(a, SIZE[it.key].map(function (v) { return v * .68; }), 10);
