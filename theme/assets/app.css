@@ -1251,10 +1251,12 @@ button.qbn-round.on { background: var(--c-lemon); color: #3b2a5a; }
 .qb-snap { right: 10px !important; }
 .cb-stagebox .qb-movecard-host { right: 64px; }
 .qb-movecard { grid-template-columns: auto minmax(0, 1fr); }
-.qb-mc-em { white-space: nowrap; }
+.qb-mc-em { white-space: nowrap; width: auto; min-width: 54px; padding: 0 8px; }
 
 @media (max-width: 720px) {
   .qbn-page { padding-top: 14px; }
+  .qb-mc-em { width: auto; min-width: 40px; }
+  .wd-chat .anvil-role-wd-log { max-height: 64px; line-height: 1.25; }
   .wd-chat-row { flex-wrap: wrap; justify-content: space-between; }
   .wd-chat-row .anvil-role-wd-chat-box { flex: 1 0 100%; }
   .wd-chat-row .anvil-role-btn > button { min-height: 52px; }
