@@ -581,13 +581,13 @@ native_deps:
     </script>
 
     <link rel="stylesheet" href="_/theme/icons.css?v=f9c5b793c2">
-    <link rel="stylesheet" href="_/theme/app.css?v=f7289c28e2">
+    <link rel="stylesheet" href="_/theme/app.css?v=ed78074585">
     <script src="_/theme/app-kit.js?v=d6b8dc91c2"></script>
     <script src="_/theme/ark-music.js?v=4ee0f1e082"></script>
-    <script src="_/theme/qb.js?v=8d5f898ac1"></script>
+    <script src="_/theme/qb.js?v=c6c1e0ca2b"></script>
     <script src="_/theme/qb-scene.js?v=99ef92b869"></script>
     <script src="_/theme/qb-play.js?v=d95477a20e"></script>
-    <script src="_/theme/qb-more.js?v=ecba58dabf"></script>
+    <script src="_/theme/qb-more.js?v=03e1b55167"></script>
 package_name: QuickyBricks
 runtime_options:
   client_version: '3'

@@ -601,7 +601,8 @@
     this.rim = new T.DirectionalLight('#ffd9ec', .55); this.rim.position.set(-4, 3, -6); sc.add(this.rim);   // an edge of light from behind
     var sun = this.sun = new T.DirectionalLight('#ffffff', 2.1);
     var big = Math.max(this.W, this.D) * .75 + 3;
-    sun.position.set(big * .6, big * 1.6, big * .9); sun.castShadow = true;
+    var low = this.kind === 'scene'; sun.position.set(big * .6, big * (low ? 1.35 : 1.6), big * (low ? 1.6 : .9));   // stories, blocks and words are seen from the front: true colours there
+    sun.castShadow = true;
     sun.shadow.mapSize.set(this.kind === 'world' ? 2048 : 1024, this.kind === 'world' ? 2048 : 1024);
     var sh = sun.shadow.camera; sh.left = -big; sh.right = big; sh.top = big; sh.bottom = -big; sh.near = .5; sh.far = big * 5;
     sun.shadow.bias = -0.0008; sun.shadow.normalBias = .02;
@@ -636,7 +637,7 @@
   Stage.prototype.placeCamera = function (snap) {
     var a = this.aspect || 1, c = this.camera;
     if (this.kind === 'hero') { var d = (a < 0.9 ? 7.2 : 5.9) * (this.opts.dist || 1); this.heroD = d; this.camGoal.set(0, d * .5, d); this.look.set(0, .45, 0); }
-    else if (this.kind === 'scene') { var ds = (a < 0.8 ? 8.6 : a < 1.25 ? 7.4 : 6.2) * (this.opts.dist || 1); this.heroD = ds; this.camGoal.set(0, ds * (this.opts.high || .34), ds); this.look.set(0, this.opts.lookY || .7, 0); }
+    else if (this.kind === 'scene') { var ds = (a < 0.8 ? 8.6 : a < 1.25 ? 7.4 : 6.2) * (this.opts.dist || 1); if (this.opts.fitW) ds = Math.max(ds, this.opts.fitW / (Math.tan(c.fov * Math.PI / 360) * a)); this.heroD = ds; this.camGoal.set(0, ds * (this.opts.high || .34), ds); this.look.set(0, this.opts.lookY || .7, 0); }
     else if (this.kind === 'cubby') { var span = Math.max(this.W, this.D / Math.max(a, .6) * 1.25), dd = Math.max(span * 1.02 + 1.6, (this.W / 2 + .7) / (Math.tan(this.camera.fov * Math.PI / 360) * a) / 1.154); this.camGoal.set(0, dd * .85, dd * .78); this.look.set(0, 0, .3); }
     else if (this.kind === 'world') { var z = (a < 0.9 ? 13.5 : 11.5) * this.zoom, tg = this.follow || new this.T.Vector3(); this.camGoal.set(tg.x, z * .95, tg.z + z * .8); this.look.set(tg.x, 0, tg.z - .5); }
     if (snap) { c.position.copy(this.camGoal); c.lookAt(this.look); }

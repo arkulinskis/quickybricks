@@ -30,12 +30,13 @@ def draft():
     d = qb.store_get("draft", None)
     if not isinstance(d, dict) or not d.get("color"):
         d = {"name": qb.random_name(), "color": qb.pick(START_COLORS), "eyes": 1, "mouth": 0, "drawing": "",
-             "orient": str(qb.QB.START), "sparkles": 0, "rolls": 0}
+             "orient": str(qb.QB.START), "sparkles": 0, "rolls": 0, "fresh": True}
     return d
 
 
 def save_draft(d):
-    qb.store_set("draft", {k: d.get(k) for k in ("name", "color", "eyes", "mouth", "drawing", "orient", "sparkles", "rolls", "sid")})
+    """"fresh" = made by the game and never played with: the Cubby of somebody who has cubes doesn't adopt that one."""
+    qb.store_set("draft", {k: d.get(k) for k in ("name", "color", "eyes", "mouth", "drawing", "orient", "sparkles", "rolls", "sid", "fresh")})
 
 
 def shelf():
@@ -64,14 +65,14 @@ def save_guest(cube, sid=None):
     else:
         cubes = (cubes + [item])[-SHELF_MAX:]
     qb.store_set("shelf", cubes)
-    save_draft(dict(d, **item))
+    save_draft(dict(d, fresh=False, **item))
     return item
 
 
 def choose(sid):
     for c in shelf():
         if c["sid"] == sid:
-            save_draft(dict(draft(), orient=str(qb.QB.START), **c))
+            save_draft(dict(draft(), orient=str(qb.QB.START), fresh=False, **c))
             return c
     return None
 

@@ -37,6 +37,7 @@ class Landing(LandingTemplate):
         res = json.loads(res_json)
         self.d["orient"] = res.get("orient") or self.d.get("orient")
         self.d["sparkles"] = int(self.d.get("sparkles") or 0) + int((res.get("reward") or {}).get("sparkles") or 0)
+        self.d["fresh"] = False
         self.d["rolls"] = int(self.d.get("rolls") or 0) + 1
         if self.guest:
             shelf.save_draft(self.d)

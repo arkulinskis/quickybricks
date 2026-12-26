@@ -1110,8 +1110,8 @@ body.qb-sleepy::after { content: ""; position: fixed; inset: 0; z-index: 38; poi
 .qbn-center { display: flex; justify-content: center; margin-top: 18px; }
 
 /* picture tiles */
-.anvil-role-qbn-grid > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 16px; }
-.qbn-tile-item { display: grid; }
+.anvil-role-qbn-grid > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: 16px; }
+.qbn-tile-item { display: grid; max-width: 280px; }
 .qbn-tile { position: relative; display: grid; justify-items: center; align-content: center; gap: 6px; width: 100%; min-height: 156px; margin: 0; padding: 16px 10px 14px;
   background: var(--c-surface); color: var(--c-ink); border: 3px solid var(--c-outline); border-radius: 26px; box-shadow: 0 5px 0 var(--c-outline); cursor: pointer; text-align: center;
   text-decoration: none; font: 400 1.2rem/1.15 var(--font-display); touch-action: manipulation; transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-press) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }

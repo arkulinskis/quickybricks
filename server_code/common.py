@@ -100,13 +100,16 @@ def rate_limited(key, limit, seconds):
 
 
 def get_setting(key, default=None):
-    row = app_tables.app_settings.get(key=key)
-    return default if row is None else row["value"]
+    for row in app_tables.app_settings.search(key=key):  # not get(): two first visitors at once could leave two rows
+        return row["value"]
+    return default
 
 
 def set_setting(key, value):
-    row = app_tables.app_settings.get(key=key)
-    if row is None:
+    rows = list(app_tables.app_settings.search(key=key))
+    if not rows:
         app_tables.app_settings.add_row(key=key, value=value)
-    else:
-        row["value"] = value
+        return
+    rows[0]["value"] = value
+    for extra in rows[1:]:
+        extra.delete()

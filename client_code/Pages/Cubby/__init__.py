@@ -39,6 +39,9 @@ class Cubby(CubbyTemplate):
         d = qb.store_get("draft", None)
         room = m["handmade_max"] - m["handmade"]
         first = d if isinstance(d, dict) and d.get("color") else None
+        if first and first.get("fresh") and m["total"]:
+            qb.store_set("draft", None)  # the game's own front-page cube, never played with
+            first = None
         rest = [c for c in shelf.shelf() if not first or c["sid"] != first.get("sid")]
         moved, sel = [], None
         for c in ([first] if first else []) + rest:

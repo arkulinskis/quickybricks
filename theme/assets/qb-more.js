@@ -256,7 +256,7 @@
     };
     ctl.ready = !QB.glOK() ? (noGL(host, 'This device can\'t show the 3D cubes. The words are below.'), Promise.resolve()) : QB.three().then(function () {
       if (!alive) return;
-      stage = new QB.Stage(host, { kind: 'scene', sound: false, dist: .84, lookY: .72, high: .3 });
+      stage = new QB.Stage(host, { kind: 'scene', sound: false, dist: .84, lookY: .72, high: .3, fitW: 1.8 });
       stage.scenery('garden');
       stage.onPick = function (a) { if (!a) return; if (asking) { call(o.onChoose, trio.indexOf(a)); return; } a.sqv += 2; QB.sfx('pop'); call(o.onTap); };
       if (todo) todo(); 
@@ -303,7 +303,7 @@
       finish: function () {
         if (!stage || done) return; done = true; setGhost(); QB.sfx('baby'); QB.confetti(60);
         QB.act(stage, me, 'jump'); setTimeout(function () { if (alive && stage && !stage.dead) QB.act(stage, me, 'star'); }, 950);
-        stage.burst(new stage.T.Vector3(0, y1 * U, .4), ['⭐', '✨', '🎉'], 16, { up: 2.6, size: .4 });
+        stage.burst(new stage.T.Vector3(-.4, y1 * U, .4), ['⭐', '✨', '🎉'], 16, { up: 2.6, size: .4 });
       },
       turn: function () { spin = !spin; return spin; },
       destroy: function () { alive = false; if (stage) stage.destroy(); }
@@ -311,12 +311,12 @@
     ctl.ready = !QB.glOK() ? (noGL(host, 'This device can\'t show 3D. The picture above shows the finished build.'), Promise.resolve()) : QB.three().then(function () {
       if (!alive) return; var T = window.THREE;
       U = Math.min(.62, 2.5 / y1, 1.75 / Math.max(1, x1));
-      stage = new QB.Stage(host, { kind: 'scene', sound: false, dist: .82, lookY: Math.max(.7, y1 * U * .5), high: .2 });
+      stage = new QB.Stage(host, { kind: 'scene', sound: false, dist: .82, lookY: Math.max(.7, y1 * U * .5), high: .2, fitW: x1 * U + 1 });
       stage.sky('day'); stage.el.classList.add('qb-room-rug');
-      var F = QB.builder(T); F.add(QB.softBox(T, 13, .3, 9, .05), '#f3d3a4', 0, -.17, 0); for (var i = -6; i < 7; i++) F.add(new T.BoxGeometry(.03, .01, 9), '#e2bb85', i, -.017, 0); F.add(new T.CylinderGeometry(2.6, 2.6, .05, 40), '#7fd3f7', 0, -.02, .1); F.add(new T.CylinderGeometry(2.25, 2.25, .055, 40), '#c5ecfd', 0, -.018, .1); F.add(QB.softBox(T, 13, 6, .2, .05), ['#fff0d9', '#ffe1ec'], 0, 2.7, -3.4);
+      var F = QB.builder(T); F.add(QB.softBox(T, 13, .3, 9, .05), '#f3d3a4', 0, -.17, 0); for (var i = -6; i < 7; i++) F.add(new T.BoxGeometry(.03, .01, 9), '#e2bb85', i, -.017, 0); F.add(new T.CylinderGeometry(2.6, 2.6, .05, 40), '#7fd3f7', 0, -.02, .1); F.add(new T.CylinderGeometry(2.25, 2.25, .055, 40), '#c5ecfd', 0, -.018, .1);
       var fl = F.soft(); fl.receiveShadow = true; stage.scene.add(fl);
-      grp = new T.Group(); stage.scene.add(grp);
-      me = stage.add(Object.assign({}, data.cube, { id: 'me', x: 0, z: 0, orient: QB.START, grown: true, scale: .8 })); me.home = { x: Math.min(1.95, x1 * U + .65), z: .95 }; me.root.position.x = me.home.x; me.root.position.z = me.home.z;
+      grp = new T.Group(); grp.position.x = -.4; stage.scene.add(grp);
+      me = stage.add(Object.assign({}, data.cube, { id: 'me', x: 0, z: 0, orient: QB.START, grown: true, scale: .8 })); me.home = { x: x1 * U + .3, z: .3 }; me.root.position.x = me.home.x; me.root.position.z = me.home.z;
       stage.onPick = function (a) { if (a && !a.busy) { QB.act(stage, a, 'laugh'); } };
       stage.touchGround = function () { call(o.onTap); };   // a tap anywhere puts the next block down
       stage.onFrame = function (dt) { over = !over; if (ghost) ghost.material.opacity = .32 + Math.sin(stage.time * 3.4) * .14; yaw += ((spin ? Math.sin(stage.time * .8) * .75 : 0) - yaw) * Math.min(1, dt * 3); grp.rotation.y = yaw; stage.dim(QB.drowsy || 0); };

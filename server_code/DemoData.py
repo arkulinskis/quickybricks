@@ -11,6 +11,7 @@ import datetime as dt
 import struct
 import zlib
 
+import anvil.tables as tables
 from anvil.tables import app_tables
 
 from . import common as C
@@ -93,13 +94,27 @@ def doodle(kind, size=64):
 
 # ------------------------------------------------------------------------------------------- load / remove
 def state():
-    return C.get_setting("demo", "never")  # "never" | "loaded" | "removed"
+    return C.get_setting("demo", "never")  # "never" | "loading" | "loaded" | "removed"
 
 
 def ensure_loaded():
     """Call from the app's main data callables: loads the demo once, unless an admin removed it."""
-    if state() == "never":
+    if state() != "never" or not _claim():
+        return
+    try:
         load()
+    except Exception:
+        C.set_setting("demo", "never")  # the next visitor tries again
+        raise
+
+
+@tables.in_transaction
+def _claim():
+    """Only one of several first visitors loads the demo."""
+    if state() != "never":
+        return False
+    C.set_setting("demo", "loading")
+    return True
 
 
 def load():
