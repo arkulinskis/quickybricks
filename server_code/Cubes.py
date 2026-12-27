@@ -108,7 +108,7 @@ def cube_light(c, me=None):
     o = c["orient"] if R.valid_orient(c["orient"]) else R.START_ORIENT
     return {"id": c.get_id(), "name": c["name"], "color": c["color"], "eyes": int(c["eyes"] or 0), "mouth": int(c["mouth"] or 0),
             "hat": c["hat"] or "", "orient": o, "top": R.EVENTS[int(o[0])], "x": int(c["wx"] or 0), "z": int(c["wz"] or 0),
-            "dv": int(c["drawing_v"] or 0) if c["drawing"] else 0, "owner": C.name_of(c["owner"]),
+            "dv": int(c["drawing_v"] or 0) if c["drawing"] else 0, "owner": C.public_name(c["owner"]),
             "mine": me is not None and c["owner"] == me, "open": bool(c["open_hands"]), "love": int(c["love"] or 0),
             "grown": grown(c), "nap": nap_left(c), "gen": int(c["gen"] or 1), "demo": bool(c["is_demo"])}
 
@@ -127,7 +127,7 @@ def tiny(c):
     if c is None:
         return None
     return {"id": c.get_id(), "name": c["name"], "color": c["color"], "eyes": int(c["eyes"] or 0),
-            "mouth": int(c["mouth"] or 0), "gen": int(c["gen"] or 1), "owner": C.name_of(c["owner"]), "hat": c["hat"] or ""}
+            "mouth": int(c["mouth"] or 0), "gen": int(c["gen"] or 1), "owner": C.public_name(c["owner"]), "hat": c["hat"] or ""}
 
 
 def own_cube(cube_id, me):

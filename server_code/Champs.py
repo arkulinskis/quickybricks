@@ -59,7 +59,7 @@ def get_champs():
     board = []
     for o, cs in per.items():
         top = max(cs, key=lambda c: (int(c["gen"] or 1), int(c["rolls"] or 0)))
-        board.append({"name": C.name_of(o), "cubes": len(cs), "gen": int(top["gen"] or 1), "star": CB.tiny(top),
+        board.append({"name": C.public_name(o), "cubes": len(cs), "gen": int(top["gen"] or 1), "star": CB.tiny(top),
                       "me": o == me, "demo": bool(o["is_demo"])})
         best_gen[o] = int(top["gen"] or 1)
     most = sorted(board, key=lambda b: (-b["cubes"], b["name"]))

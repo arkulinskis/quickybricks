@@ -39,7 +39,7 @@ def _sweep():
 def _chats():
     since = C.now() - dt.timedelta(seconds=R.CHAT_SHOW)
     rows = [m for m in app_tables.chats.search(tables.order_by("created", ascending=False)) if m["created"] >= since]
-    return [{"id": m.get_id(), "text": m["text"], "who": C.name_of(m["user"]), "cube": m["cube"].get_id() if m["cube"] else None,
+    return [{"id": m.get_id(), "text": m["text"], "who": C.public_name(m["user"]), "cube": m["cube"].get_id() if m["cube"] else None,
              "at": C.iso(m["created"])} for m in rows[:30]]
 
 
@@ -161,7 +161,7 @@ def hold_hands(my_cube_id, their_cube_id):
     CB.happening("birth", "%s was born! %s held hands with %s." % (baby["name"], mine["name"], theirs["name"]),
                  {"color": baby["color"], "a": mine["color"], "b": theirs["color"]})
     done = Q.bump(me, "hands")
-    return C.ok(baby=CB.cube_dict(baby, me), twin=twin, partner_owner=C.name_of(partner), sparkles=me["sparkles"],
+    return C.ok(baby=CB.cube_dict(baby, me), twin=twin, partner_owner=C.public_name(partner), sparkles=me["sparkles"],
                 quests_done=done)
 
 
